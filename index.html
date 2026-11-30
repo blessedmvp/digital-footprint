@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DIGITAL FOOTPRINT 2.0 — цифровая приватность</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true" width="28" height="28">
+          <ellipse cx="11" cy="20" rx="5" ry="7" fill="#5aa9ff"/>
+          <ellipse cx="22" cy="13" rx="4.5" ry="6.5" fill="#7be0c3"/>
+        </svg>
+        <span>DIGITAL FOOTPRINT</span>
+      </div>
+      <button class="chip-rank" id="rank-chip" data-nav="profile" aria-label="Мой профиль"><b id="rank-name">Новичок</b><span id="rank-xp">0 XP</span></button>
+    </div>
+    <nav class="tabs" aria-label="Разделы">
+      <button data-nav="home">Главная</button>
+      <button data-nav="quiz">Анализ</button>
+      <button data-nav="game">Игра</button>
+      <button data-nav="tools">Пароли</button>
+      <button data-nav="profile">Профиль</button>
+      <button data-nav="history">История</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Главная -->
+    <section id="screen-home" class="screen">
+      <h1>Сколько информации о вас видят другие?</h1>
+      <p class="lead">Пройдите анкету из <b id="home-count">18</b> вопросов, получите индекс цифровой приватности от 0 до 100, выполняйте миссии и повышайте свой ранг.</p>
+      <div class="hero-row">
+        <button id="start-btn" class="btn primary big">Начать анализ</button>
+        <button id="home-game-btn" class="btn big">Сыграть в «Фишинг-детектив»</button>
+      </div>
+      <div class="cards3">
+        <article class="feat"><div class="feat-ic">📊</div><h3>Индекс и радар</h3><p>6 категорий, 18 вопросов, советы по приоритету.</p></article>
+        <article class="feat"><div class="feat-ic">🎯</div><h3>Миссии и ранги</h3><p>Выполняйте простые шаги, получайте XP и достижения.</p></article>
+        <article class="feat"><div class="feat-ic">🕵️</div><h3>Игра про фишинг</h3><p>8 сообщений: где обман, а где нет.</p></article>
+        <article class="feat"><div class="feat-ic">🔑</div><h3>Генератор паролей</h3><p>Случайный пароль и энтропия в битах.</p></article>
+        <article class="feat"><div class="feat-ic">🖼️</div><h3>Карточка результата</h3><p>Скачайте картинку с индексом без личных данных.</p></article>
+        <article class="feat"><div class="feat-ic">🔒</div><h3>Всё локально</h3><p>Без сервера и интернета. Данные только в браузере.</p></article>
+      </div>
+      <p class="note">Индекс — условная учебная модель, а не научный стандарт. Приложение не спрашивает имя, адрес, телефон и пароли.</p>
+    </section>
+
+    <!-- Анкета -->
+    <section id="screen-quiz" class="screen" hidden>
+      <div class="progress" aria-hidden="true"><i id="quiz-progress-bar"></i></div>
+      <p class="meta"><span id="quiz-counter"></span> · <span id="quiz-cat"></span></p>
+      <h2 id="quiz-question"></h2>
+      <fieldset class="options" id="quiz-options"><legend class="sr-only">Варианты ответа</legend></fieldset>
+      <div class="actions">
+        <button id="quiz-prev" class="btn">Назад</button>
+        <button id="quiz-next" class="btn primary">Дальше</button>
+      </div>
+    </section>
+
+    <!-- Результат -->
+    <section id="screen-result" class="screen" hidden>
+      <h1>Ваш результат</h1>
+      <div class="summary">
+        <div id="result-gauge" class="gauge"></div>
+        <div>
+          <p id="result-level" class="level"></p>
+          <p id="result-text"></p>
+          <p id="result-delta" class="note" hidden></p>
+          <p id="storage-warning" class="note warn" hidden>Не удалось сохранить результат в браузере (возможно, хранилище отключено). Анализ показан, но в истории его не будет.</p>
+        </div>
+      </div>
+
+      <div id="result-gain" class="gain" hidden></div>
+
+      <div class="grid2">
+        <div>
+          <h2>По категориям</h2>
+          <ul id="result-cats" class="cats"></ul>
+        </div>
+        <div id="result-radar" class="radar"></div>
+      </div>
+
+      <h2>Миссии на эту неделю</h2>
+      <p class="note" style="margin-top:-6px">Отмечайте выполненные шаги: за каждую миссию +10 XP.</p>
+      <ul id="result-missions" class="missions"></ul>
+
+      <h2>Все рекомендации</h2>
+      <ol id="result-recs" class="recs"></ol>
+
+      <div class="actions">
+        <button id="again-btn" class="btn primary">Пройти заново</button>
+        <button id="card-btn" class="btn">Скачать карточку</button>
+        <button id="to-history-btn" class="btn">История и сравнение</button>
+        <button id="print-btn" class="btn">Распечатать</button>
+      </div>
+    </section>
+
+    <!-- Игра -->
+    <section id="screen-game" class="screen" hidden>
+      <h1>Фишинг-детектив</h1>
+      <div id="game-box"></div>
+    </section>
+
+    <!-- Пароли -->
+    <section id="screen-tools" class="screen" hidden>
+      <h1>Генератор паролей</h1>
+      <p class="lead">Пароль создаётся прямо в вашем браузере случайным генератором и нигде не сохраняется и не отправляется.</p>
+      <div class="panel">
+        <div class="seg" role="tablist" aria-label="Тип пароля">
+          <button class="seg-b is-on" data-mode="chars">Случайные символы</button>
+          <button class="seg-b" data-mode="words">Фраза из слов</button>
+        </div>
+        <div id="gen-opts-chars" class="gen-opts">
+          <label>Длина: <b id="len-val">16</b><input type="range" id="gen-len" min="8" max="32" value="16"></label>
+          <label class="chk"><input type="checkbox" id="gen-sym" checked> Спецсимволы</label>
+          <label class="chk"><input type="checkbox" id="gen-amb" checked> Без похожих символов (0/O, 1/l)</label>
+        </div>
+        <div id="gen-opts-words" class="gen-opts" hidden>
+          <label>Слов: <b id="wc-val">6</b><input type="range" id="gen-wc" min="3" max="10" value="6"></label>
+          <label class="chk"><input type="checkbox" id="gen-cap" checked> Заглавные и цифра</label>
+          <p class="note">Словарь учебный и маленький (около 140 слов), поэтому фраза из него слабее случайных символов. Энтропия ниже показана честно.</p>
+        </div>
+        <div class="gen-out"><code id="gen-out" aria-live="polite">—</code></div>
+        <div class="meter big-meter"><i id="gen-meter"></i></div>
+        <p id="gen-info" class="note"></p>
+        <div class="actions" style="margin-top:14px">
+          <button id="gen-btn" class="btn primary">Сгенерировать</button>
+          <button id="gen-copy" class="btn">Копировать</button>
+        </div>
+        <p class="note">Энтропия показывает, сколько попыток нужно для подбора: каждый лишний бит удваивает их число. Для важных аккаунтов ориентир — не меньше 80 бит и менеджер паролей.</p>
+      </div>
+    </section>
+
+    <!-- Профиль -->
+    <section id="screen-profile" class="screen" hidden>
+      <h1>Мой профиль</h1>
+      <div class="panel profile-top">
+        <div class="rank-big"><span id="p-rank">Новичок</span><small id="p-xp">0 XP</small></div>
+        <div class="xpbar"><i id="p-bar"></i></div>
+        <p id="p-next" class="note"></p>
+      </div>
+      <div class="stats" id="p-stats"></div>
+      <h2>Достижения</h2>
+      <div id="p-ach" class="ach"></div>
+      <div class="actions"><button id="p-reset" class="btn danger">Сбросить профиль</button></div>
+    </section>
+
+    <!-- История -->
+    <section id="screen-history" class="screen" hidden>
+      <h1>История анализов</h1>
+      <p id="history-empty" class="lead">Пока нет сохранённых анализов. Пройдите анкету, и результат появится здесь.</p>
+      <div id="history-tools" hidden>
+        <div id="trend" class="trend" hidden></div>
+        <p id="compare-hint" class="note"></p>
+        <ul id="history-list" class="history"></ul>
+        <div class="actions">
+          <button id="compare-btn" class="btn primary" disabled>Сравнить выбранные</button>
+          <button id="clear-btn" class="btn danger">Очистить историю</button>
+        </div>
+      </div>
+      <div id="compare-box" hidden>
+        <h2>Сравнение</h2>
+        <p id="compare-summary" class="level small"></p>
+        <p id="compare-legend" class="legend"></p>
+        <div class="grid2">
+          <div id="compare-bars" class="bars"></div>
+          <div id="compare-radar" class="radar"></div>
+        </div>
+        <table id="compare-table" class="table"></table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <canvas id="fx" class="fx" aria-hidden="true"></canvas>
+
+  <footer class="foot">
+    <p>Учебный проект «Цифровой след». Индекс — условная экспертная оценка, не заменяет профессиональный аудит безопасности. Данные хранятся только в вашем браузере.</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
