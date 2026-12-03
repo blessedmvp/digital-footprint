@@ -149,7 +149,7 @@ function levelColor(id) {
 /* ---------- Профиль, ранги, достижения (чистая логика) ---------- */
 
 function emptyProfile() {
-  return { xp: 0, analyses: 0, bestIndex: 0, done: [], awarded: [], achievements: [], phishBest: 0, genTried: false };
+  return { xp: 0, analyses: 0, bestIndex: 0, done: [], awarded: [], achievements: [], phishBest: 0, photoBest: 0, genTried: false };
 }
 function loadProfile() {
   try {
@@ -183,6 +183,7 @@ function earnedAchievements(p, result, prevIndex) {
   if (p.awarded.length >= 5) ids.push("missions5");
   if (p.phishBest >= 7) ids.push("phish");
   if (p.genTried) ids.push("gen");
+  if (p.photoBest >= D.traces.length) ids.push("photo");
   return ids;
 }
 
@@ -220,6 +221,14 @@ function applyPhish(p, score) {
   const before = rankIndex(p.xp);
   const gain = Math.max(0, score - p.phishBest) * 5 + (score === D.phish.length && p.phishBest < D.phish.length ? 20 : 0);
   p.phishBest = Math.max(p.phishBest, score);
+  grantXP(p, gain);
+  return { xp: gain, fresh: unlockNew(p, null, null), rankUp: rankIndex(p.xp) > before };
+}
+
+function applyPhoto(p, found) {
+  const before = rankIndex(p.xp);
+  const gain = Math.max(0, found - p.photoBest) * 5;
+  p.photoBest = Math.max(p.photoBest, found);
   grantXP(p, gain);
   return { xp: gain, fresh: unlockNew(p, null, null), rankUp: rankIndex(p.xp) > before };
 }
@@ -273,11 +282,178 @@ function shuffle(a) {
   return r;
 }
 
+/* ---------- Анализ пароля (только в браузере, никуда не отправляется) ---------- */
+
+const GUESSES_PER_SEC = 1e10; // компьютер злоумышленника с видеокартами: ~10 млрд попыток в секунду
+const KEY_ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm", "1234567890", "abcdefghijklmnopqrstuvwxyz",
+  "йцукенгшщзхъ", "фывапролджэ", "ячсмитьбю", "абвгдеёжзийклмнопрстуфхцчшщъыьэюя"];
+
+function charPoolSize(pw) {
+  let n = 0;
+  if (/[a-z]/.test(pw)) n += 26;
+  if (/[A-Z]/.test(pw)) n += 26;
+  if (/[0-9]/.test(pw)) n += 10;
+  if (/[а-яё]/.test(pw)) n += 33;
+  if (/[А-ЯЁ]/.test(pw)) n += 33;
+  if (/[^a-zA-Z0-9а-яёА-ЯЁ]/.test(pw)) n += 33;
+  return Math.max(n, 1);
+}
+
+// Находит предсказуемые куски пароля. Каждый кусок стоит мало «бит», остальные символы — полный перебор.
+function analyzePassword(pw, nick) {
+  const res = { length: pw.length, pool: charPoolSize(pw), problems: [], bits: 0 };
+  if (!pw) return Object.assign(res, { seconds: 0, label: "нет пароля", level: 0 });
+  const low = pw.toLowerCase();
+  const fullBits = pw.length * Math.log2(res.pool);
+  const common = D.commonPasswords;
+  const exact = common.indexOf(low);
+  if (exact >= 0) {
+    res.bits = Math.log2(exact + 2);
+    res.problems.push("входит в список самых популярных паролей");
+  } else {
+    const covered = new Array(pw.length).fill(false);
+    let patternBits = 0;
+    const mark = (start, len, cost, text) => {
+      for (let i = start; i < start + len; i++) {
+        if (covered[i]) return;
+      }
+      for (let i = start; i < start + len; i++) covered[i] = true;
+      patternBits += cost;
+      if (text && !res.problems.includes(text)) res.problems.push(text);
+    };
+    // слова из списка популярных паролей и имён (от длинных к коротким)
+    common.filter(w => w.length >= 4).sort((a, b) => b.length - a.length).forEach(w => {
+      const at = low.indexOf(w);
+      if (at >= 0) mark(at, w.length, 8, "содержит популярное слово или имя «" + w + "»");
+    });
+    if (nick && nick.length >= 3) {
+      const at = low.indexOf(nick.toLowerCase().replace(/[^a-zа-яё0-9]/g, ""));
+      if (at >= 0 && nick.length >= 3) mark(at, nick.replace(/[^a-zA-Zа-яёА-ЯЁ0-9]/g, "").length, 4, "содержит твой ник");
+    }
+    // даты и годы
+    let m;
+    const dateRe = /(0[1-9]|[12]\d|3[01])[.\-/]?(0[1-9]|1[0-2])[.\-/]?((19|20)?\d\d)/g;
+    while ((m = dateRe.exec(pw))) mark(m.index, m[0].length, 15, "похоже на дату (часто — дату рождения)");
+    const yearRe = /(19[5-9]\d|20[0-3]\d)/g;
+    while ((m = yearRe.exec(pw))) mark(m.index, 4, 7, "содержит год (часто — год рождения)");
+    // клавиатурные и алфавитные последовательности
+    for (let i = 0; i < low.length; i++) {
+      for (let L = Math.min(10, low.length - i); L >= 3; L--) {
+        const sub = low.substr(i, L), rev = sub.split("").reverse().join("");
+        if (KEY_ROWS.some(r => r.includes(sub) || r.includes(rev))) { mark(i, L, 4, "есть последовательность клавиш или букв подряд"); break; }
+      }
+    }
+    // повторы
+    const repRe = /(.)\1{2,}/g;
+    while ((m = repRe.exec(pw))) mark(m.index, m[0].length, 3, "повторяющиеся символы");
+    const free = covered.filter(c => !c).length;
+    res.bits = Math.min(fullBits, patternBits + free * Math.log2(res.pool) + (patternBits > 0 && free > 0 ? 2 : 0));
+  }
+  if (pw.length < 8) res.problems.push("короче 8 символов");
+  if (/^\d+$/.test(pw)) res.problems.push("только цифры");
+  res.seconds = Math.pow(2, Math.max(res.bits - 1, 0)) / GUESSES_PER_SEC;
+  res.level = res.bits < 28 ? 0 : res.bits < 40 ? 1 : res.bits < 60 ? 2 : res.bits < 80 ? 3 : 4;
+  res.label = ["очень слабый", "слабый", "средний", "хороший", "отличный"][res.level];
+  return res;
+}
+
+function plural(n, one, few, many) {
+  const k = Math.floor(Math.abs(n)) % 100, d = k % 10;
+  if (!Number.isInteger(n)) return few;
+  if (k > 10 && k < 20) return many;
+  if (d === 1) return one;
+  if (d >= 2 && d <= 4) return few;
+  return many;
+}
+function fmtDuration(sec) {
+  if (sec < 1) return "меньше секунды";
+  const units = [[60, ["секунда", "секунды", "секунд"]], [60, ["минута", "минуты", "минут"]], [24, ["час", "часа", "часов"]],
+    [365, ["день", "дня", "дней"]], [1000, ["год", "года", "лет"]], [1000, ["тысяча лет", "тысячи лет", "тысяч лет"]],
+    [1000, ["миллион лет", "миллиона лет", "миллионов лет"]], [Infinity, ["миллиард лет", "миллиарда лет", "миллиардов лет"]]];
+  let v = sec;
+  for (let i = 0; i < units.length; i++) {
+    if (v < units[i][0]) {
+      if (i === units.length - 1 && v > 14) return "дольше, чем существует Вселенная";
+      const n = v < 10 ? Math.round(v * 10) / 10 : Math.round(v);
+      return n.toLocaleString("ru-RU") + " " + plural(n, ...units[i][1]);
+    }
+    v /= units[i][0];
+  }
+  return "дольше, чем существует Вселенная";
+}
+
+/* ---------- Досье: что может узнать незнакомец ---------- */
+
+function buildDossier(answers, exposures, pwInfo) {
+  const has = id => exposures.includes(id);
+  const s = i => D.questions[i].options[answers[i]].s; // балл ответа на вопрос i
+  const facts = [];
+  const add = (key, value, risk) => facts.push({ key, value, risk });
+  if (pwInfo) {
+    add("Пароль", pwInfo.seconds < 1 ? "подбирается меньше чем за секунду" : pwInfo.seconds < 3600 ? "подбирается за " + fmtDuration(pwInfo.seconds) : "полный перебор займёт " + fmtDuration(pwInfo.seconds), pwInfo.level <= 1 ? "high" : pwInfo.level === 2 ? "mid" : "ok");
+  }
+  if (s(0) <= 1) add("Другие аккаунты", "одна утечка даст доступ сразу к нескольким: пароли повторяются", "high");
+  if (s(3) <= 1) add("Вход в аккаунт", "защищён только паролем, без второго фактора", "high");
+  if (has("name") && has("face")) add("Другие соцсети", "легко найти по имени и фото лица", "mid");
+  else if (has("name")) add("Другие соцсети", "можно найти по имени и фамилии", "mid");
+  if (has("school")) add("Где ты днём", "известна школа" + (has("schedule") ? " и расписание" : ""), "high");
+  if (has("home") && (has("geo") || has("city"))) add("Где ты живёшь", "можно вычислить: фото у дома + " + (has("geo") ? "геометки" : "город"), "high");
+  else if (has("geo") || s(9) <= 1) add("Где ты бываешь", "видно по геометкам в постах", "high");
+  else if (has("city")) add("Город", "известен", "mid");
+  if (has("schedule") || s(10) <= 1) add("Когда тебя нет дома", "понятно из расписания и постов «в реальном времени»", "high");
+  if (has("bday")) add("Дата рождения", "известна — её часто подставляют в пароли и секретные вопросы", "mid");
+  if (has("phone")) add("Телефон", "известен — можно позвонить «из банка» или «из поддержки»", "high");
+  if (has("friends") || s(8) <= 1) add("Круг общения", "виден — можно написать тебе от имени «друга»", "mid");
+  if (s(15) <= 1 || s(17) <= 1) add("Фишинг", "есть шанс, что перейдёшь по поддельной ссылке", "high");
+  if (s(12) <= 1 || s(13) <= 1) add("Телефон и приложения", "у приложений может быть лишний доступ к камере, контактам, геопозиции", "mid");
+  return facts;
+}
+
+/* ---------- Режим класса: код результата без личных данных ---------- */
+
+const B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+function encodeResultCode(answers) {
+  let v = 0;
+  answers.forEach(a => { v = v * 4 + a; });
+  const check = answers.reduce((x, a, i) => (x + a * (i + 1)) % 16, 0);
+  v = v * 16 + check; // 36 + 4 = 40 бит
+  let s = "";
+  for (let i = 0; i < 8; i++) { s = B32[v % 32] + s; v = Math.floor(v / 32); }
+  return s.slice(0, 4) + "-" + s.slice(4);
+}
+function decodeResultCode(code) {
+  const c = String(code).toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+  if (c.length !== 8) return null;
+  let v = 0;
+  for (const ch of c) { const k = B32.indexOf(ch); if (k < 0) return null; v = v * 32 + k; }
+  const check = v % 16; v = Math.floor(v / 16);
+  const ans = [];
+  for (let i = 0; i < D.questions.length; i++) { ans.unshift(v % 4); v = Math.floor(v / 4); }
+  const ok = ans.reduce((x, a, i) => (x + a * (i + 1)) % 16, 0) === check;
+  return ok ? ans : null;
+}
+function classStats(list) {
+  const n = list.length;
+  const results = list.map(a => calcResult(a));
+  const avg = Math.round(results.reduce((x, r) => x + r.index, 0) / n);
+  const levels = D.levels.map(l => ({ id: l.id, title: l.title, count: results.filter(r => r.level.id === l.id).length }));
+  const cats = D.categories.map((c, i) => ({ name: c.name, pct: Math.round(results.reduce((x, r) => x + r.cats[i].pct, 0) / n) }));
+  const risky = D.questions.map((q, i) => ({ text: q.text, pct: Math.round(list.filter(a => q.options[a[i]].s <= 1).length / n * 100) }))
+    .sort((a, b) => b.pct - a.pct);
+  const share = (i) => Math.round(list.filter(a => D.questions[i].options[a[i]].s <= 1).length / n * 100);
+  return { n, avg, levels, cats, risky, key: [
+    { label: "повторяют пароли", pct: share(0) },
+    { label: "без двухфакторной защиты", pct: share(3) },
+    { label: "с открытым профилем", pct: share(6) }
+  ] };
+}
+
 /* ---------- Интерфейс ---------- */
 
 if (typeof document !== "undefined") {
   const $ = id => document.getElementById(id);
-  const screens = ["home", "quiz", "result", "game", "tools", "profile", "history"];
+  const screens = ["home", "register", "expose", "quiz", "scan", "result", "game", "tools", "profile", "class"];
+  const CHECK_SCREENS = ["register", "expose", "quiz", "scan", "result"];
   const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let answers = [];
   let current = 0;
@@ -288,10 +464,13 @@ if (typeof document !== "undefined") {
   let lastResult = null;
   let G = null;
   let genMode = "chars";
+  let SESSION = null;   // ник, отметки профиля и оценка пароля (сам пароль не хранится)
+  let PH = null;        // состояние игры «Следы на фото»
+  let chkTimer = null;
 
   function show(name) {
     screens.forEach(s => { $("screen-" + s).hidden = (s !== name); });
-    const navKey = name === "result" ? "quiz" : name;
+    const navKey = CHECK_SCREENS.includes(name) ? "check" : name;
     document.querySelectorAll(".tabs [data-nav]").forEach(b => {
       b.setAttribute("aria-current", b.dataset.nav === navKey ? "page" : "false");
     });
@@ -310,7 +489,9 @@ if (typeof document !== "undefined") {
     const t = document.createElement("div");
     t.className = "toast" + (kind ? " " + kind : "");
     t.textContent = text;
-    $("toasts").appendChild(t);
+    const box = $("toasts");
+    while (box.children.length >= 3) box.firstElementChild.remove();
+    box.appendChild(t);
     setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 400); }, 3200);
   }
 
@@ -369,6 +550,7 @@ if (typeof document !== "undefined") {
     $("quiz-progress-bar").style.width = (current / total * 100) + "%";
     $("quiz-counter").textContent = `Вопрос ${current + 1} из ${total}`;
     $("quiz-cat").textContent = cat.name;
+    $("quiz-stage").textContent = `этап ${D.categories.indexOf(cat) + 1} из ${D.categories.length}`;
     $("quiz-question").textContent = q.text;
     const box = $("quiz-options");
     box.innerHTML = '<legend class="sr-only">Варианты ответа</legend>';
@@ -405,9 +587,13 @@ if (typeof document !== "undefined") {
     const prevIdx = saved.previous ? saved.previous.index : null;
     const r = applyAnalysis(p, result, prevIdx);
     saveProfile(p);
-    renderResult(result, saved.previous, saved.ok, r);
-    show("result");
-    setTimeout(() => celebrate(r), 700);
+    const extra = { answers: answers.slice(), nick: SESSION ? SESSION.nick : "", pwInfo: SESSION ? SESSION.pwInfo : null, exposures: SESSION ? SESSION.exposures : [] };
+    runScan(extra, () => {
+      renderResult(result, saved.previous, saved.ok, r, extra);
+      show("result");
+      animateReveal();
+      setTimeout(() => celebrate(r), 900);
+    });
   }
 
   /* --- Результат --- */
@@ -433,7 +619,7 @@ if (typeof document !== "undefined") {
   function runDemo() {
     const demo = D.demo;
     const result = calcResult(demo.answers);
-    renderResult(result, null, true, null);
+    renderResult(result, null, true, null, { answers: demo.answers, nick: demo.nick, pwInfo: analyzePassword(demo.password, demo.nick), exposures: demo.exposures, demo: true });
     const problems = result.recs.length;
     const worst = result.cats.reduce((a, c) => (c.pct < a.pct ? c : a));
     const list = D.questions.map((q, i) =>
@@ -445,15 +631,19 @@ if (typeof document !== "undefined") {
       <details><summary>Ответы демо-пользователя</summary><ol class="demo-answers">${list}</ol></details>`;
     box.hidden = false;
     show("result");
+    animateReveal();
   }
 
   function escapeHTML(s) {
     return String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   }
 
-  function renderResult(result, previous, storageOk, award) {
+  function renderResult(result, previous, storageOk, award, extra) {
     lastResult = result;
     $("demo-banner").hidden = true;
+    renderDossier(extra);
+    $("code-box").hidden = !(extra && extra.answers && !extra.demo);
+    if (extra && extra.answers) $("result-code").textContent = encodeResultCode(extra.answers);
     const color = levelColor(result.level.id);
     animateGauge(result.index, color);
     $("result-level").textContent = result.level.title;
@@ -551,9 +741,18 @@ if (typeof document !== "undefined") {
   }
 
   /* --- Игра: Фишинг-детектив --- */
+  function renderGameMenu() {
+    const p = loadProfile();
+    $("game-menu").hidden = false;
+    $("game-box").innerHTML = "";
+    $("photo-best").textContent = p.photoBest ? `Рекорд: ${p.photoBest} из ${D.traces.length}` : "Ещё не играл";
+    $("phish-best").textContent = p.phishBest ? `Рекорд: ${p.phishBest} из ${D.phish.length}` : "Ещё не играл";
+  }
+  function backToGames() { return '<button class="btn-link back" data-back="1">← Все игры</button>'; }
   function renderGameIntro() {
     const p = loadProfile();
-    $("game-box").innerHTML = `<div class="panel">
+    $("game-menu").hidden = true;
+    $("game-box").innerHTML = backToGames() + `<h2>Фишинг-детектив</h2><div class="panel">
       <p class="lead">Перед тобой ${D.phish.length} сообщений. Реши, где обман, а где всё в порядке. После каждого ответа покажем признаки.</p>
       <p class="note">Твой рекорд: <b>${p.phishBest} из ${D.phish.length}</b>. За каждый новый балл рекорда +5 XP, за идеальный результат +20 XP.</p>
       <div class="actions"><button id="game-go" class="btn primary big">Начать</button></div></div>`;
@@ -566,7 +765,7 @@ if (typeof document !== "undefined") {
   function renderGameCard() {
     const m = G.order[G.i], n = G.order.length, a = G.answered;
     const ok = a !== null && a === m.scam;
-    $("game-box").innerHTML = `<div class="counter"><span>Сообщение ${G.i + 1} из ${n}</span><span>Баллы: ${G.score}</span></div>
+    $("game-box").innerHTML = backToGames() + `<div class="counter"><span>Сообщение ${G.i + 1} из ${n}</span><span>Баллы: ${G.score}</span></div>
       <div class="progress"><i style="width:${(G.i + (a !== null ? 1 : 0)) / n * 100}%"></i></div>
       <div class="bubble pop"><div class="bubble-h"><span class="tag">${m.kind}</span><b>${m.from}</b></div><p>${m.text}</p></div>
       <div class="two-btns">
@@ -589,7 +788,7 @@ if (typeof document !== "undefined") {
     const r = applyPhish(p, G.score);
     saveProfile(p);
     const title = G.score === n ? "Идеально! Тебя не обмануть" : G.score >= n - 2 ? "Отлично, зоркий детектив" : G.score >= n / 2 ? "Неплохо, но есть куда расти" : "Стоит потренироваться";
-    $("game-box").innerHTML = `<div class="panel pop"><div class="kicker">Результат</div><h2>${title}</h2>
+    $("game-box").innerHTML = backToGames() + `<div class="panel pop"><div class="kicker">Результат</div><h2>${title}</h2>
       <div class="score-big">${G.score}<span class="muted"> / ${n}</span></div>
       <p class="note">${record ? "Новый рекорд! " : ""}Главные признаки обмана: срочность, просьба назвать код или пароль, неожиданный приз, короткие и странные ссылки.</p>
       <div class="actions"><button id="game-again" class="btn primary">Сыграть ещё</button><button id="game-prof" class="btn">Мой профиль</button></div></div>`;
@@ -633,12 +832,13 @@ if (typeof document !== "undefined") {
     const pct = nxt ? (p.xp - cur.xp) / (nxt.xp - cur.xp) * 100 : 100;
     $("p-bar").style.width = pct + "%";
     $("p-next").textContent = nxt ? `До ранга «${nxt.name}»: ${nxt.xp - p.xp} XP` : "Максимальный ранг достигнут";
-    $("p-stats").innerHTML = [["Анализов", p.analyses], ["Лучший индекс", p.bestIndex], ["Миссий выполнено", p.awarded.length], ["Рекорд в игре", p.phishBest + " / " + D.phish.length]]
+    $("p-stats").innerHTML = [["Анализов", p.analyses], ["Лучший индекс", p.bestIndex], ["Миссий", p.awarded.length], ["Фишинг", p.phishBest + " / " + D.phish.length], ["Следы на фото", p.photoBest + " / " + D.traces.length]]
       .map(s => `<div class="stat"><b>${s[1]}</b><span>${s[0]}</span></div>`).join("");
     $("p-ach").innerHTML = D.achievements.map(a => {
       const on = p.achievements.includes(a.id);
       return `<div class="ach-c ${on ? "on" : ""}"><div class="ach-i">${on ? a.icon : "🔒"}</div><b>${a.title}</b><small>${a.desc}</small></div>`;
     }).join("");
+    renderHistory();
   }
 
   /* --- История и сравнение --- */
@@ -689,7 +889,7 @@ if (typeof document !== "undefined") {
       $("compare-hint").textContent = selected.length === 2 ? "Выбраны два анализа — можно сравнивать." : "Отметьте два анализа галочками, чтобы сравнить их.";
     } else if (t.dataset.open) {
       const hist = loadHistory(), idx = hist.findIndex(x => x.id === t.dataset.open);
-      if (idx >= 0) { renderResult(calcResult(hist[idx].answers), idx > 0 ? hist[idx - 1] : null, true, null); show("result"); }
+      if (idx >= 0) { renderResult(calcResult(hist[idx].answers), idx > 0 ? hist[idx - 1] : null, true, null, { answers: hist[idx].answers }); show("result"); }
     } else if (t.dataset.del) {
       saveHistory(loadHistory().filter(x => x.id !== t.dataset.del));
       renderHistory();
@@ -723,23 +923,282 @@ if (typeof document !== "undefined") {
     armTwice($("clear-btn"), "Точно удалить историю?", () => { saveHistory([]); selected = []; renderHistory(); });
   }
 
+  /* --- Шаг 1: регистрация агента --- */
+  function startCheck() {
+    SESSION = { nick: "", pwInfo: null, exposures: [] };
+    $("reg-nick").value = "";
+    $("reg-pw").value = "";
+    $("reg-pw").type = "password";
+    $("reg-err").hidden = true;
+    show("register");
+  }
+  function onRegister(e) {
+    e.preventDefault();
+    const nick = $("reg-nick").value.trim();
+    const pw = $("reg-pw").value;
+    const err = $("reg-err");
+    if (nick.length < 2) { err.textContent = "Придумай ник хотя бы из 2 символов."; err.hidden = false; $("reg-nick").focus(); return; }
+    if (!pw) { err.textContent = "Придумай пароль."; err.hidden = false; $("reg-pw").focus(); return; }
+    SESSION.nick = nick;
+    SESSION.pwInfo = analyzePassword(pw, nick); // сохраняем только оценку, не сам пароль
+    $("reg-pw").value = "";
+    renderExpose();
+    show("expose");
+  }
+
+  /* --- Шаг 2: что видно в профиле --- */
+  function renderExpose() {
+    $("expose-list").innerHTML = D.exposures.map(x =>
+      `<label class="sel"><input type="checkbox" value="${x.id}" ${SESSION.exposures.includes(x.id) ? "checked" : ""}><span>${x.label}</span></label>`).join("");
+  }
+  function readExpose() {
+    SESSION.exposures = [...$("expose-list").querySelectorAll("input:checked")].map(i => i.value);
+  }
+
+  /* --- Сканирование --- */
+  function runScan(extra, done) {
+    const lines = ["Проверка пароля агента", "Поиск совпадений в списках утечек", "Анализ публичного профиля", "Геоданные и фото", "Сборка досье"];
+    const log = $("scan-log");
+    log.innerHTML = "";
+    show("scan");
+    if (REDUCED) { done(); return; }
+    let i = 0;
+    const tick = () => {
+      if (i > 0) log.lastElementChild.classList.add("ok");
+      if (i === lines.length) { setTimeout(done, 350); return; }
+      const li = document.createElement("li");
+      li.textContent = lines[i] + "…";
+      log.appendChild(li);
+      i++;
+      setTimeout(tick, 420);
+    };
+    tick();
+  }
+
+  /* --- Досье и разоблачение --- */
+  function renderDossier(extra) {
+    const box = $("dossier"), rv = $("reveal");
+    if (!extra || !extra.exposures) { box.hidden = true; rv.hidden = true; return; }
+    const facts = buildDossier(extra.answers, extra.exposures, extra.pwInfo);
+    const high = facts.filter(f => f.risk === "high").length;
+    const threat = high >= 5 ? ["Высокая", "high"] : high >= 2 ? ["Средняя", "mid"] : ["Низкая", "ok"];
+    box.innerHTML = `<div class="dossier-head">
+        <div><p class="kicker">Досье · совершенно секретно</p><h1>Агент ${escapeHTML(extra.nick || "без имени")}</h1></div>
+        <div class="threat t-${threat[1]}"><span>Уязвимость</span><b>${threat[0]}</b></div>
+      </div>
+      <p class="note">Что может узнать о тебе посторонний по открытым данным и твоим привычкам:</p>
+      <ul class="facts">${facts.length ? facts.map((f, i) => `<li class="f-${f.risk}" style="--d:${i * 160}ms">
+        <span class="k">${escapeHTML(f.key)}</span><span class="v"><span class="redact" aria-hidden="true"></span>${escapeHTML(f.value)}</span></li>`).join("")
+        : '<li class="f-ok"><span class="k">Итог</span><span class="v">Досье почти пустое — посторонним о тебе мало что известно.</span></li>'}</ul>`;
+    box.hidden = false;
+    if (extra.pwInfo) {
+      const pi = extra.pwInfo;
+      rv.innerHTML = `<p class="kicker">Разоблачение</p>
+        <h2>Ты только что ввёл пароль на незнакомом сайте</h2>
+        <p>Мы проверили его прямо в браузере и сразу стёрли. <b>Настоящий фишинговый сайт сохранил бы его</b> и попробовал на твоей почте и в соцсетях. Никогда не вводи пароли на сайтах, которым не доверяешь.</p>
+        ${crackHTML(pi)}`;
+      rv.hidden = false;
+    } else rv.hidden = true;
+  }
+  function animateReveal() {
+    const el = $("reveal").querySelector(".crack-bar i");
+    if (el) animateCrack($("reveal"));
+  }
+
+  function crackHTML(pi) {
+    const col = ["#ff6b6b", "#ff8f6b", "#f5b94a", "#7dd3c0", "#22d3ee"][pi.level];
+    return `<div class="crack-card" data-sec="${pi.seconds}" data-col="${col}">
+      <div class="crack-top"><span>Пароль: ${pi.length} ${plural(pi.length, "символ", "символа", "символов")} · <b style="color:${col}">${pi.label}</b></span><span class="crack-state">Подбор…</span></div>
+      <div class="crack-bar"><i style="background:${col}"></i></div>
+      <p class="crack-time">Время подбора: <b>${fmtDuration(pi.seconds)}</b></p>
+      ${pi.problems.length ? `<ul class="crack-probs">${pi.problems.map(p => `<li>${escapeHTML(p)}</li>`).join("")}</ul>` : '<p class="note">Явных слабых мест не найдено.</p>'}
+      <p class="note">Расчёт для компьютера злоумышленника, перебирающего 10 млрд вариантов в секунду.</p>
+    </div>`;
+  }
+  // Анимация: полоска «подбора» за 1,6 секунды. Слабый пароль успевают подобрать — полоса доходит до конца.
+  function animateCrack(root) {
+    const card = root.querySelector(".crack-card");
+    if (!card) return;
+    const bar = card.querySelector(".crack-bar i"), st = card.querySelector(".crack-state");
+    const sec = +card.dataset.sec, broken = sec < 1.6;
+    const target = broken ? 100 : Math.max(1, Math.min(60, 1.6 / sec * 100));
+    const finish = () => {
+      st.textContent = broken ? "ВЗЛОМАН" : "держится";
+      st.className = "crack-state " + (broken ? "bad" : "good");
+    };
+    if (REDUCED) { bar.style.width = target + "%"; finish(); return; }
+    bar.style.transition = "none"; bar.style.width = "0";
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      bar.style.transition = "width 1.6s cubic-bezier(.3,.7,.4,1)";
+      bar.style.width = target + "%";
+    }));
+    setTimeout(finish, 1650);
+  }
+
+  /* --- Пароли: проверка --- */
+  function runCheck(animate) {
+    const pw = $("chk-pw").value, out = $("chk-out");
+    if (!pw) { out.hidden = true; return; }
+    out.innerHTML = crackHTML(analyzePassword(pw, ""));
+    out.hidden = false;
+    if (animate) animateCrack(out);
+    else { const c = out.querySelector(".crack-card"); out.querySelector(".crack-bar i").style.width = (+c.dataset.sec < 1.6 ? 100 : Math.max(1, Math.min(60, 1.6 / +c.dataset.sec * 100))) + "%"; out.querySelector(".crack-state").textContent = ""; }
+  }
+  function toggleEye(btn, input) {
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    btn.setAttribute("aria-label", show ? "Скрыть пароль" : "Показать пароль");
+    btn.classList.toggle("on", show);
+  }
+
+  /* --- Игра «Найди следы на фото» --- */
+  function photoSVG() {
+    return `<svg class="scene" viewBox="0 0 600 380" role="img" aria-label="Фото из поста: подросток у дома с тортом">
+      <defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f4560"/><stop offset="1" stop-color="#243549"/></linearGradient></defs>
+      <rect width="600" height="380" fill="url(#wall)"/>
+      <g opacity=".18" stroke="#9fb7d1">${Array.from({ length: 9 }, (_, i) => `<line x1="0" y1="${i * 34 + 20}" x2="600" y2="${i * 34 + 20}"/>`).join("")}</g>
+      <rect x="400" y="40" width="150" height="120" rx="6" fill="#0d1b2a" stroke="#8aa4bf" stroke-width="6"/>
+      <line x1="475" y1="40" x2="475" y2="160" stroke="#8aa4bf" stroke-width="5"/><line x1="400" y1="100" x2="550" y2="100" stroke="#8aa4bf" stroke-width="5"/>
+      <circle cx="430" cy="70" r="9" fill="#f5e6a8" opacity=".8"/>
+      <g data-t="plate" class="hs"><rect x="36" y="34" width="132" height="62" rx="8" fill="#1e5aa8" stroke="#e8f1ff" stroke-width="3"/>
+        <text x="102" y="56" text-anchor="middle" font-size="13" fill="#e8f1ff" font-family="Arial">ул. Солнечная</text>
+        <text x="102" y="86" text-anchor="middle" font-size="28" font-weight="700" fill="#fff" font-family="Arial">17</text></g>
+      <rect x="0" y="300" width="600" height="80" fill="#1a2533"/>
+      <g data-t="hoodie" class="hs"><rect x="160" y="248" width="200" height="132" fill="#000" fill-opacity="0"/>
+        <path d="M150 380 C150 300 170 255 230 245 L290 245 C350 255 370 300 370 380 Z" fill="#3b82f6"/>
+        <path d="M232 247 C240 275 280 275 288 247" fill="none" stroke="#2563c9" stroke-width="6"/>
+        <text x="260" y="320" text-anchor="middle" font-size="22" font-weight="700" fill="#fff" font-family="Arial">ШКОЛА №7</text></g>
+      <circle cx="260" cy="200" r="46" fill="#e8b896"/>
+      <path d="M214 196 C210 150 250 140 268 146 C300 150 312 175 306 198 C300 180 280 170 262 172 C240 174 222 182 214 196 Z" fill="#4a3426"/>
+      <circle cx="244" cy="204" r="4" fill="#2b2b2b"/><circle cx="276" cy="204" r="4" fill="#2b2b2b"/>
+      <path d="M246 224 Q260 236 274 224" fill="none" stroke="#8a4b3a" stroke-width="4" stroke-linecap="round"/>
+      <rect x="380" y="292" width="210" height="16" rx="4" fill="#6b4a32"/>
+      <g data-t="cake" class="hs"><rect x="412" y="196" width="126" height="100" fill="#000" fill-opacity="0"/><rect x="420" y="248" width="110" height="44" rx="8" fill="#f4a6c0"/>
+        <rect x="420" y="248" width="110" height="12" rx="6" fill="#fff2f7"/>
+        <rect x="455" y="214" width="9" height="34" rx="3" fill="#ffe08a"/><rect x="484" y="214" width="9" height="34" rx="3" fill="#ffe08a"/>
+        <path d="M459 204 q5 6 0 10 q-5 -4 0 -10" fill="#ffb347"/><path d="M488 204 q5 6 0 10 q-5 -4 0 -10" fill="#ffb347"/>
+        <text x="475" y="284" text-anchor="middle" font-size="18" font-weight="700" fill="#b03a6a" font-family="Arial">16</text></g>
+      <g data-t="pass" class="hs" transform="rotate(-8 545 270)"><rect x="514" y="244" width="82" height="56" fill="#000" fill-opacity="0"/><rect x="520" y="250" width="70" height="44" rx="4" fill="#f8fafc" stroke="#94a3b8"/>
+        <rect x="526" y="258" width="16" height="20" fill="#94a3b8"/>
+        <text x="548" y="264" font-size="7" font-weight="700" fill="#1e293b" font-family="Arial">ПРОПУСК</text>
+        <text x="548" y="276" font-size="6.5" fill="#1e293b" font-family="Arial">Смирнов</text>
+        <text x="548" y="285" font-size="6.5" fill="#1e293b" font-family="Arial">Максим</text></g>
+    </svg>`;
+  }
+  function startPhoto() {
+    PH = { found: [], misses: 0 };
+    $("game-menu").hidden = true;
+    renderPhoto();
+  }
+  function renderPhoto() {
+    const n = D.traces.length, f = PH.found;
+    const isF = id => f.includes(id) ? " found" : "";
+    $("game-box").innerHTML = backToGames() + `<h2>Найди следы на фото</h2>
+      <p class="note">Этот пост выложил подросток. Нажимай на детали, которые выдают о нём лишнее. Найдено: <b>${f.length} из ${n}</b></p>
+      <div class="post${f.length === n ? " done" : ""}">
+        <div class="post-h"><div class="ava">M</div><div><b>max_2010</b>
+          <span class="hs-t${isF("tag")}" data-t="tag">ул. Солнечная, 17 · только что</span></div></div>
+        <div class="post-img${f.map(id => " f-" + id).join("")}">${photoSVG()}</div>
+        <p class="post-cap">Мне 16! 🎂 Отмечаю дома, а завтра как обычно — <span class="hs-t${isF("plan")}" data-t="plan">каждый вторник в 17:00 на тренировке</span> 💪</p>
+      </div>
+      <ol class="trace-list">${D.traces.map(t => f.includes(t.id)
+        ? `<li class="ok"><b>${t.title}.</b> ${t.why}</li>` : `<li class="locked">???</li>`).join("")}</ol>
+      <div class="actions">${f.length === n
+        ? '<button id="ph-again" class="btn primary">Сыграть ещё</button>'
+        : '<button id="ph-hint" class="btn">Подсказка</button><button id="ph-give" class="btn">Показать все</button>'}</div>`;
+    $("game-box").querySelectorAll("[data-t]").forEach(el => el.addEventListener("click", ev => { ev.stopPropagation(); hitTrace(el.dataset.t); }));
+    const img = $("game-box").querySelector(".post-img");
+    img.addEventListener("click", () => { PH.misses++; img.classList.remove("miss"); void img.offsetWidth; img.classList.add("miss"); });
+    const hint = $("ph-hint"), give = $("ph-give"), again = $("ph-again");
+    if (hint) hint.onclick = () => {
+      const left = D.traces.find(t => !PH.found.includes(t.id));
+      const el = left && $("game-box").querySelector(`[data-t="${left.id}"]`);
+      if (el) { el.classList.add("pulse"); setTimeout(() => el.classList.remove("pulse"), 1800); }
+    };
+    if (give) give.onclick = () => { PH.gaveUp = true; PH.found = D.traces.map(t => t.id); renderPhoto(); };
+    if (again) again.onclick = startPhoto;
+  }
+  function hitTrace(id) {
+    if (PH.found.includes(id)) return;
+    PH.found.push(id);
+    renderPhoto();
+    if (PH.found.length === D.traces.length && !PH.gaveUp) {
+      const p = loadProfile(), r = applyPhoto(p, PH.found.length);
+      saveProfile(p);
+      celebrate(r);
+      confetti();
+    }
+  }
+
+  /* --- Режим класса --- */
+  const CLASS_KEY = "digital_footprint_class_v1";
+  function loadCodes() { try { const a = JSON.parse(localStorage.getItem(CLASS_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function saveCodes(a) { try { localStorage.setItem(CLASS_KEY, JSON.stringify(a)); } catch (e) {} }
+  function addCodes() {
+    const tokens = $("class-input").value.split(/[\s,;]+/).filter(Boolean);
+    const codes = loadCodes(), bad = [];
+    tokens.forEach(t => { if (decodeResultCode(t)) codes.push(t.toUpperCase()); else bad.push(t); });
+    saveCodes(codes);
+    $("class-err").hidden = bad.length === 0;
+    $("class-err").textContent = bad.length ? "Не распознаны коды: " + bad.join(", ") + ". Проверь, нет ли опечатки." : "";
+    $("class-input").value = bad.join(" ");
+    renderClass();
+  }
+  function renderClass() {
+    const list = loadCodes().map(decodeResultCode).filter(Boolean);
+    $("class-empty").hidden = list.length >= 2;
+    $("class-empty").textContent = list.length === 1 ? "Добавлен 1 код. Нужно хотя бы два." : "Пока нет кодов. Нужно хотя бы два, чтобы увидеть картину класса.";
+    const out = $("class-out");
+    if (list.length < 2) { out.hidden = true; return; }
+    const st = classStats(list);
+    const lvlCol = { low: "#6fd9a8", mid: "#f5b94a", high: "#ff6b6b" };
+    out.innerHTML = `<div class="stats">
+        <div class="stat"><b>${st.n}</b><span>учеников</span></div>
+        <div class="stat"><b>${st.avg}</b><span>средний индекс</span></div>
+        ${st.key.map(k => `<div class="stat"><b>${k.pct}%</b><span>${k.label}</span></div>`).join("")}</div>
+      <div class="grid2">
+        <div><h2>Уровни риска</h2><ul class="cats">${st.levels.map(l => `<li><span>${l.title}</span><div class="meter"><i style="width:${l.count / st.n * 100}%;background:${lvlCol[l.id]}"></i></div><b>${l.count}</b></li>`).join("")}</ul></div>
+        <div><h2>По категориям</h2><ul class="cats">${st.cats.map(c => `<li><span>${c.name}</span><div class="meter"><i style="width:${c.pct}%"></i></div><b>${c.pct}%</b></li>`).join("")}</ul></div>
+      </div>
+      <h2>Самые частые проблемы</h2>
+      <ol class="recs">${st.risky.slice(0, 5).map(r => `<li class="rec rec-${r.pct >= 50 ? "high" : "mid"}"><span class="rec-badge">${r.pct}% класса</span>${escapeHTML(r.text)}</li>`).join("")}</ol>
+      <p class="note">Коды хранятся только на этом устройстве. По коду нельзя узнать имя ученика.</p>`;
+    out.hidden = false;
+  }
+
+  function bindNew() {
+    $("reg-form").addEventListener("submit", onRegister);
+    $("reg-eye").addEventListener("click", () => toggleEye($("reg-eye"), $("reg-pw")));
+    $("chk-eye").addEventListener("click", () => toggleEye($("chk-eye"), $("chk-pw")));
+    $("expose-next").addEventListener("click", () => { readExpose(); startQuiz(); });
+    $("expose-none").addEventListener("click", () => { SESSION.exposures = []; startQuiz(); });
+    $("chk-pw").addEventListener("input", () => { runCheck(false); clearTimeout(chkTimer); chkTimer = setTimeout(() => runCheck(true), 700); });
+    document.querySelectorAll("[data-ex]").forEach(b => b.addEventListener("click", () => {
+      $("chk-pw").value = b.dataset.ex; $("chk-pw").type = "text"; $("chk-eye").classList.add("on"); clearTimeout(chkTimer); runCheck(true);
+    }));
+    $("go-photo").addEventListener("click", startPhoto);
+    $("go-phish").addEventListener("click", renderGameIntro);
+    $("game-box").addEventListener("click", e => { if (e.target.closest("[data-back]")) renderGameMenu(); });
+    $("class-add").addEventListener("click", addCodes);
+    $("class-clear").addEventListener("click", () => armTwice($("class-clear"), "Точно удалить все коды?", () => { saveCodes([]); renderClass(); }));
+  }
+
   /* --- События --- */
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => {
       const k = b.dataset.nav;
-      if (k === "quiz") startQuiz();
-      else if (k === "history") { renderHistory(); show("history"); }
+      if (k === "check") startCheck();
       else if (k === "profile") { renderProfile(); show("profile"); }
-      else if (k === "game") { renderGameIntro(); show("game"); }
+      else if (k === "game") { renderGameMenu(); show("game"); }
+      else if (k === "class") { renderClass(); show("class"); }
       else if (k === "tools") { show("tools"); if ($("gen-out").textContent === "—") runGen(); }
       else show(k);
     }));
-    $("start-btn").addEventListener("click", startQuiz);
+    $("start-btn").addEventListener("click", startCheck);
     $("demo-btn").addEventListener("click", runDemo);
-    $("home-game-btn").addEventListener("click", () => { renderGameIntro(); show("game"); });
-    $("again-btn").addEventListener("click", startQuiz);
+    $("again-btn").addEventListener("click", startCheck);
     $("card-btn").addEventListener("click", downloadCard);
-    $("to-history-btn").addEventListener("click", () => { renderHistory(); show("history"); });
+    $("to-history-btn").addEventListener("click", () => { renderProfile(); show("profile"); $("history-h").scrollIntoView(); });
     $("quiz-next").addEventListener("click", nextQuestion);
     $("quiz-prev").addEventListener("click", prevQuestion);
     $("result-missions").addEventListener("change", onMission);
@@ -760,13 +1219,13 @@ if (typeof document !== "undefined") {
     $("p-reset").addEventListener("click", () => {
       armTwice($("p-reset"), "Точно сбросить профиль?", () => { saveProfile(emptyProfile()); renderProfile(); renderChip(); });
     });
-    $("home-count").textContent = D.questions.length;
+    bindNew();
     renderChip();
     show("home");
   });
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { calcResult, emptyProfile, applyAnalysis, applyMission, applyPhish, earnedAchievements, rankIndex, entropyBits, charPool, genChars, genWords, strengthOf };
+  module.exports = { analyzePassword, fmtDuration, buildDossier, encodeResultCode, decodeResultCode, classStats, calcResult, emptyProfile, applyAnalysis, applyMission, applyPhish, earnedAchievements, rankIndex, entropyBits, charPool, genChars, genWords, strengthOf };
 }
 

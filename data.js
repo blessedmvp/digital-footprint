@@ -281,6 +281,54 @@ Object.assign(DF_DATA, {
   words: ["apple","river","cloud","tiger","window","garden","planet","rocket","coffee","orange","forest","bridge","pencil","sunset","thunder","pillow","castle","button","ladder","island","jacket","magnet","saddle","silver","spider","tunnel","violin","walnut","yellow","zipper","anchor","basket","candle","dragon","engine","falcon","guitar","hammer","jungle","kitten","lemon","mirror","nickel","ocean","parrot","quartz","rabbit","salmon","turtle","umbrella","valley","whale","pepper","bottle","carpet","dolphin","eagle","feather","glacier","harbor","insect","jigsaw","kettle","lantern","meadow","needle","orchid","puzzle","quiver","ribbon","statue","trophy","unicorn","velvet","wizard","yogurt","zebra","acorn","badge","cactus","diamond","ember","fabric","gadget","helmet","iceberg","jersey","koala","locket","marble","nectar","onion","paddle","quilt","radar","sketch","timber","utensil","vessel","willow","canyon","comet","drum","flame","grape","honey","ivory","joker","kiwi","lotus","mango","noodle","olive","peach","plum","rain","sand","tulip","wave","wheat","cherry","cinema","donkey","finger","galaxy","hockey","icicle","jungle","knight","laptop","muffin","nutmeg","oyster","pirate","rubber","spirit","tomato"]
 });
 
+/* ---------- Расширения версии 3: регистрация, досье, игра «Следы на фото», режим класса ---------- */
+Object.assign(DF_DATA, {
+  // Самые частые пароли (по открытым спискам утечек) и их варианты в «неправильной» раскладке.
+  // Используются только для проверки внутри браузера.
+  commonPasswords: ["123456","123456789","12345678","12345","1234567","1234567890","111111","000000","123123","654321",
+    "666666","121212","112233","123321","555555","7777777","11111111","88888888","99999999","12341234","987654321",
+    "147258369","159753","1111","2222","0000","1234","4321","1q2w3e","1q2w3e4r","1q2w3e4r5t","q1w2e3","qwerty",
+    "qwerty123","qwertyuiop","qwe123","123qwe","1234qwer","qwer1234","asdfgh","asd123","zxcvbn","zxc123","1qaz2wsx",
+    "zaq12wsx","password","password1","passw0rd","admin","iloveyou","abc123","123abc","a123456","aaaaaa","dragon",
+    "monkey","football","love","princess","sunshine","hello","welcome","superman","batman","master","killer",
+    "minecraft","roblox","fortnite","pokemon","ytrewq","natasha","maxim","sasha","masha","nikita","dima","andrey",
+    "alexander","marina","olga","ivan","vova","kirill","artem","vfrcbv","gfhjkm","ghbdtn","qazwsx",
+    "йцукен","пароль","привет","любовь","максим","саша","маша","никита"],
+
+  // Что может быть видно в профиле. Пользователь только отмечает пункты — сами данные не вводятся.
+  exposures: [
+    { id: "name",     label: "Настоящие имя и фамилия" },
+    { id: "face",     label: "Фото лица" },
+    { id: "school",   label: "Школа или класс" },
+    { id: "city",     label: "Город или район" },
+    { id: "bday",     label: "Дата рождения" },
+    { id: "phone",    label: "Номер телефона" },
+    { id: "home",     label: "Фото у дома или из окна" },
+    { id: "schedule", label: "Расписание секций и поездок" },
+    { id: "friends",  label: "Открытый список друзей" },
+    { id: "geo",      label: "Геометки в постах" }
+  ],
+
+  // Игра «Найди следы на фото»: 6 деталей, которые выдают автора поста.
+  traces: [
+    { id: "tag",    title: "Геометка",          why: "Точный адрес в подписи поста. Любой видит, где ты сейчас." },
+    { id: "plate",  title: "Номер дома",        why: "Табличка на стене подсказывает адрес, даже без геометки." },
+    { id: "hoodie", title: "Школа на одежде",   why: "Номер школы на толстовке: теперь известно, где тебя найти днём." },
+    { id: "pass",   title: "Пропуск с именем",  why: "Фамилия и имя на пропуске — по ним легко найти другие аккаунты." },
+    { id: "cake",   title: "День рождения",     why: "Торт со свечами «16» и дата поста — это дата рождения. Её часто используют в паролях." },
+    { id: "plan",   title: "Расписание",        why: "«Каждый вторник в 17:00 на тренировке» — значит, в это время тебя нет дома." }
+  ]
+});
+
+// Демо-пользователю добавлены отметки профиля, ник и пароль для досье.
+Object.assign(DF_DATA.demo, {
+  nick: "max_2010",
+  password: "maxim2010",
+  exposures: ["name", "face", "school", "city", "bday", "geo", "schedule"]
+});
+
+DF_DATA.achievements.push({ id: "photo", icon: "🔎", title: "Следопыт", desc: "Найти все 6 следов на фото" });
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = DF_DATA;
 }

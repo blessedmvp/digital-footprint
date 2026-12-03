@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="DIGITAL FOOTPRINT — интерактивная система оценки цифровой приватности. Школьный проект Ефремова Александра, 10А, МОАУ «Классическая гимназия №2» г. Тынды.">
+<meta name="theme-color" content="#05101a">
+<meta name="description" content="DIGITAL FOOTPRINT — интерактивная проверка цифровой приватности. Школьный проект Ефремова Александра, 10А, МОАУ «Классическая гимназия №2» г. Тынды.">
 <title>DIGITAL FOOTPRINT</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -11,48 +12,81 @@
 
   <header class="top">
     <div class="top-inner">
-      <div class="brand">
-        <svg viewBox="0 0 32 32" aria-hidden="true" width="28" height="28">
-          <ellipse cx="11" cy="20" rx="5" ry="7" fill="#5aa9ff"/>
-          <ellipse cx="22" cy="13" rx="4.5" ry="6.5" fill="#7be0c3"/>
+      <button class="brand" data-nav="home" aria-label="На главную">
+        <svg viewBox="0 0 32 32" aria-hidden="true" width="26" height="26">
+          <ellipse cx="11" cy="20" rx="5" ry="7" fill="#22d3ee"/>
+          <ellipse cx="22" cy="13" rx="4.5" ry="6.5" fill="#7dd3c0"/>
         </svg>
         <span>DIGITAL FOOTPRINT</span>
-      </div>
-      <button class="chip-rank" id="rank-chip" data-nav="profile" aria-label="Мой профиль"><b id="rank-name">Новичок</b><span id="rank-xp">0 XP</span></button>
+      </button>
+      <button class="chip-rank" id="rank-chip" data-nav="profile" aria-label="Мой прогресс"><b id="rank-name">Новичок</b><span id="rank-xp">0 XP</span></button>
     </div>
     <nav class="tabs" aria-label="Разделы">
       <button data-nav="home">Главная</button>
-      <button data-nav="quiz">Анализ</button>
-      <button data-nav="game">Игра</button>
+      <button data-nav="check">Проверка</button>
+      <button data-nav="game">Игры</button>
       <button data-nav="tools">Пароли</button>
-      <button data-nav="profile">Профиль</button>
-      <button data-nav="history">История</button>
+      <button data-nav="profile">Прогресс</button>
+      <button data-nav="class">Класс</button>
     </nav>
   </header>
 
   <main>
     <!-- Главная -->
     <section id="screen-home" class="screen">
-      <h1>Сколько информации о вас видят другие?</h1>
-      <p class="lead">Пройдите анкету из <b id="home-count">18</b> вопросов, получите индекс цифровой приватности от 0 до 100, выполняйте миссии и повышайте свой ранг.</p>
-      <div class="hero-row">
-        <button id="start-btn" class="btn primary big">Начать анализ</button>
-        <button id="home-game-btn" class="btn big">Сыграть в «Фишинг-детектив»</button>
-        <button id="demo-btn" class="btn big">Демонстрационный режим</button>
+      <div class="hero">
+        <div class="hero-text">
+          <p class="kicker">Проверка цифровой приватности</p>
+          <h1 class="hero-title">Сколько о тебе<br><span>знает интернет?</span></h1>
+          <p class="lead">Заведи аккаунт агента, отметь, что видно в твоём профиле, ответь на 18 вопросов — и получи досье, которое мог бы собрать на тебя незнакомец.</p>
+          <div class="hero-row">
+            <button id="start-btn" class="btn primary big">Начать проверку</button>
+            <button id="demo-btn" class="btn big">Демо за 1 минуту</button>
+          </div>
+          <p class="note">Ничего не отправляется на сервер. Имя, адрес и телефон не нужны.</p>
+        </div>
+        <img class="hero-art" src="glass.webp" alt="" aria-hidden="true">
       </div>
-      <div class="cards3">
-        <article class="feat"><div class="feat-ic">📊</div><h3>Индекс и радар</h3><p>6 категорий, 18 вопросов, советы по приоритету.</p></article>
-        <article class="feat"><div class="feat-ic">🎯</div><h3>Миссии и ранги</h3><p>Выполняйте простые шаги, получайте XP и достижения.</p></article>
-        <article class="feat"><div class="feat-ic">🕵️</div><h3>Игра про фишинг</h3><p>8 сообщений: где обман, а где нет.</p></article>
-        <article class="feat"><div class="feat-ic">🔑</div><h3>Генератор паролей</h3><p>Случайный пароль и энтропия в битах.</p></article>
-        <article class="feat"><div class="feat-ic">🖼️</div><h3>Карточка результата</h3><p>Скачайте картинку с индексом без личных данных.</p></article>
-        <article class="feat"><div class="feat-ic">🔒</div><h3>Всё локально</h3><p>Без сервера и интернета. Данные только в браузере.</p></article>
+      <div class="feats">
+        <button class="feat" data-nav="check"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" class="ic" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg><b>Досье</b><span>Что узнает о тебе посторонний</span></button>
+        <button class="feat" data-nav="game"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" class="ic" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><b>Игры</b><span>Фишинг и следы на фото</span></button>
+        <button class="feat" data-nav="tools"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" class="ic" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg><b>Пароли</b><span>Сколько взламывать твой</span></button>
+        <button class="feat" data-nav="class"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" class="ic" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><b>Режим класса</b><span>Общий результат без имён</span></button>
       </div>
-      <p class="note">Индекс — условная учебная модель, а не научный стандарт. Приложение не спрашивает имя, адрес, телефон и пароли.</p>
     </section>
 
-    <!-- Анкета -->
+    <!-- Шаг 1: регистрация агента -->
+    <section id="screen-register" class="screen" hidden>
+      <p class="step">Шаг 1 из 3</p>
+      <h1>Регистрация агента</h1>
+      <p class="lead">Придумай ник и пароль для аккаунта агента киберзащиты.</p>
+      <form id="reg-form" class="panel form" autocomplete="off" novalidate>
+        <label class="field"><span>Ник агента</span>
+          <input id="reg-nick" type="text" maxlength="24" placeholder="например, shadow_fox" autocomplete="off" spellcheck="false"></label>
+        <label class="field"><span>Пароль</span>
+          <span class="pw-wrap"><input id="reg-pw" type="password" maxlength="64" autocomplete="new-password" spellcheck="false">
+          <button type="button" class="pw-eye" id="reg-eye" aria-label="Показать пароль"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" class="ic" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></span></label>
+        <p class="note">Не используй пароль от своих настоящих аккаунтов.</p>
+        <p id="reg-err" class="note warn" hidden></p>
+        <div class="actions"><button class="btn primary" type="submit">Создать аккаунт</button></div>
+      </form>
+    </section>
+
+    <!-- Шаг 2: что видно в профиле -->
+    <section id="screen-expose" class="screen" hidden>
+      <p class="step">Шаг 2 из 3</p>
+      <h1>Что видно в твоих соцсетях?</h1>
+      <p class="lead">Отметь всё, что посторонний человек может увидеть в твоих профилях и постах. Сами данные вводить не нужно.</p>
+      <div id="expose-list" class="chips-sel"></div>
+      <div class="actions">
+        <button id="expose-none" class="btn">Ничего из этого</button>
+        <button id="expose-next" class="btn primary">Дальше</button>
+      </div>
+    </section>
+
+    <!-- Шаг 3: анкета -->
     <section id="screen-quiz" class="screen" hidden>
+      <p class="step">Шаг 3 из 3 · <span id="quiz-stage"></span></p>
       <div class="progress" aria-hidden="true"><i id="quiz-progress-bar"></i></div>
       <p class="meta"><span id="quiz-counter"></span> · <span id="quiz-cat"></span></p>
       <h2 id="quiz-question"></h2>
@@ -63,10 +97,23 @@
       </div>
     </section>
 
+    <!-- Сканирование -->
+    <section id="screen-scan" class="screen" hidden>
+      <div class="scan">
+        <div class="scan-ring" aria-hidden="true"><i></i></div>
+        <h1>Собираем досье…</h1>
+        <ul id="scan-log" class="scan-log" aria-live="polite"></ul>
+      </div>
+    </section>
+
     <!-- Результат -->
     <section id="screen-result" class="screen" hidden>
-      <h1>Ваш результат</h1>
       <div id="demo-banner" class="demo-banner" hidden></div>
+
+      <div id="dossier" class="dossier" hidden></div>
+      <div id="reveal" class="reveal" hidden></div>
+
+      <h2 class="sec-h">Индекс цифровой приватности</h2>
       <div class="summary">
         <div id="result-gauge" class="gauge"></div>
         <div>
@@ -76,7 +123,6 @@
           <p id="storage-warning" class="note warn" hidden>Не удалось сохранить результат в браузере (возможно, хранилище отключено). Анализ показан, но в истории его не будет.</p>
         </div>
       </div>
-
       <div id="result-gain" class="gain" hidden></div>
 
       <div class="grid2">
@@ -91,8 +137,15 @@
       <p class="note" style="margin-top:-6px">Отмечайте выполненные шаги: за каждую миссию +10 XP.</p>
       <ul id="result-missions" class="missions"></ul>
 
-      <h2>Все рекомендации</h2>
-      <ol id="result-recs" class="recs"></ol>
+      <details class="more">
+        <summary>Все рекомендации</summary>
+        <ol id="result-recs" class="recs"></ol>
+      </details>
+
+      <div id="code-box" class="code-box" hidden>
+        <div><b>Код для учителя</b><span>Учитель вводит его в режиме «Класс». В коде только ответы, без ника и пароля.</span></div>
+        <code id="result-code"></code>
+      </div>
 
       <div class="actions">
         <button id="again-btn" class="btn primary">Пройти заново</button>
@@ -101,17 +154,36 @@
       </div>
     </section>
 
-    <!-- Игра -->
+    <!-- Игры -->
     <section id="screen-game" class="screen" hidden>
-      <h1>Фишинг-детектив</h1>
+      <h1>Игры</h1>
+      <div id="game-menu" class="game-menu">
+        <button class="game-card" id="go-photo"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" class="ic" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><b>Найди следы на фото</b><span>Пост из соцсети: найди 6 деталей, которые выдают автора</span><small id="photo-best"></small></button>
+        <button class="game-card" id="go-phish"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" class="ic" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><b>Фишинг-детектив</b><span>8 сообщений: где обман, а где нет</span><small id="phish-best"></small></button>
+      </div>
       <div id="game-box"></div>
     </section>
 
     <!-- Пароли -->
     <section id="screen-tools" class="screen" hidden>
-      <h1>Генератор паролей</h1>
-      <p class="lead">Пароль создаётся прямо в вашем браузере случайным генератором и нигде не сохраняется и не отправляется.</p>
+      <h1>Пароли</h1>
       <div class="panel">
+        <h2 class="panel-h">Сколько взламывать твой пароль?</h2>
+        <p class="note">Введи пример пароля — не настоящий. Проверка идёт только в браузере.</p>
+        <label class="field"><span class="sr-only">Пароль для проверки</span>
+          <span class="pw-wrap"><input id="chk-pw" type="password" maxlength="64" autocomplete="off" spellcheck="false" placeholder="например, maxim2010">
+          <button type="button" class="pw-eye" id="chk-eye" aria-label="Показать пароль"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" class="ic" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></span></label>
+        <div class="examples"><span class="note">Примеры:</span>
+          <button class="chip-btn" data-ex="qwerty123">qwerty123</button>
+          <button class="chip-btn" data-ex="Maxim2010">Maxim2010</button>
+          <button class="chip-btn" data-ex="Kotik_1987!">Kotik_1987!</button>
+          <button class="chip-btn" data-ex="Зелёный-трамвай-ест-облака-7">фраза из слов</button>
+        </div>
+        <div id="chk-out" class="crack" hidden></div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-h">Генератор надёжных паролей</h2>
         <div class="seg" role="tablist" aria-label="Тип пароля">
           <button class="seg-b is-on" data-mode="chars">Случайные символы</button>
           <button class="seg-b" data-mode="words">Фраза из слов</button>
@@ -124,7 +196,6 @@
         <div id="gen-opts-words" class="gen-opts" hidden>
           <label>Слов: <b id="wc-val">6</b><input type="range" id="gen-wc" min="3" max="10" value="6"></label>
           <label class="chk"><input type="checkbox" id="gen-cap" checked> Заглавные и цифра</label>
-          <p class="note">Словарь учебный и маленький (около 140 слов), поэтому фраза из него слабее случайных символов. Энтропия ниже показана честно.</p>
         </div>
         <div class="gen-out"><code id="gen-out" aria-live="polite">—</code></div>
         <div class="meter big-meter"><i id="gen-meter"></i></div>
@@ -133,13 +204,12 @@
           <button id="gen-btn" class="btn primary">Сгенерировать</button>
           <button id="gen-copy" class="btn">Копировать</button>
         </div>
-        <p class="note">Энтропия показывает, сколько попыток нужно для подбора: каждый лишний бит удваивает их число. Для важных аккаунтов ориентир — не меньше 80 бит и менеджер паролей.</p>
       </div>
     </section>
 
-    <!-- Профиль -->
+    <!-- Прогресс: профиль + история -->
     <section id="screen-profile" class="screen" hidden>
-      <h1>Мой профиль</h1>
+      <h1>Мой прогресс</h1>
       <div class="panel profile-top">
         <div class="rank-big"><span id="p-rank">Новичок</span><small id="p-xp">0 XP</small></div>
         <div class="xpbar"><i id="p-bar"></i></div>
@@ -148,13 +218,9 @@
       <div class="stats" id="p-stats"></div>
       <h2>Достижения</h2>
       <div id="p-ach" class="ach"></div>
-      <div class="actions"><button id="p-reset" class="btn danger">Сбросить профиль</button></div>
-    </section>
 
-    <!-- История -->
-    <section id="screen-history" class="screen" hidden>
-      <h1>История анализов</h1>
-      <p id="history-empty" class="lead">Пока нет сохранённых анализов. Пройдите анкету, и результат появится здесь.</p>
+      <h2 id="history-h">История анализов</h2>
+      <p id="history-empty" class="note">Пока нет сохранённых анализов. Пройдите проверку, и результат появится здесь.</p>
       <div id="history-tools" hidden>
         <div id="trend" class="trend" hidden></div>
         <p id="compare-hint" class="note"></p>
@@ -174,6 +240,24 @@
         </div>
         <table id="compare-table" class="table"></table>
       </div>
+      <div class="actions"><button id="p-reset" class="btn danger">Сбросить профиль</button></div>
+    </section>
+
+    <!-- Режим класса -->
+    <section id="screen-class" class="screen" hidden>
+      <h1>Режим класса</h1>
+      <p class="lead">Ученики проходят проверку на своих телефонах и называют код из конца отчёта. Учитель вводит коды здесь и видит общий результат класса — без имён и паролей.</p>
+      <div class="panel">
+        <label class="field"><span>Коды учеников (через пробел, запятую или с новой строки)</span>
+          <textarea id="class-input" rows="3" placeholder="2QJR-A1K0  7KX2-M9PD …" spellcheck="false"></textarea></label>
+        <p id="class-err" class="note warn" hidden></p>
+        <div class="actions">
+          <button id="class-add" class="btn primary">Добавить коды</button>
+          <button id="class-clear" class="btn danger">Очистить</button>
+        </div>
+      </div>
+      <p id="class-empty" class="note">Пока нет кодов. Нужно хотя бы два, чтобы увидеть картину класса.</p>
+      <div id="class-out" hidden></div>
     </section>
   </main>
 
@@ -181,7 +265,7 @@
   <canvas id="fx" class="fx" aria-hidden="true"></canvas>
 
   <footer class="foot">
-    <p>Учебный проект «Цифровой след» · Ефремов Александр, 10А, МОАУ «Классическая гимназия №2» г. Тынды · руководитель Яицкая А. Е. Индекс — условная экспертная оценка, не заменяет профессиональный аудит безопасности. Данные хранятся только в вашем браузере.</p>
+    <p>Учебный проект «Цифровой след» · Ефремов Александр, 10А, МОАУ «Классическая гимназия №2» г. Тынды · руководитель Яицкая А. Е. Индекс — условная учебная модель. Все данные остаются в вашем браузере.</p>
   </footer>
 
 <script src="data.js"></script>
