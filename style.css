@@ -424,3 +424,88 @@ body {
   .dossier, .reveal { padding: 16px; }
 }
 @media print { .dossier, .reveal { background: #fff; color: #000; } .redact { display: none; } }
+@media (prefers-reduced-motion: reduce) { .redact { display: none; } .hero-art { animation: none; } }
+
+
+/* ===== Мобильная версия (вертикальный экран) — основная ===== */
+html { -webkit-tap-highlight-color: transparent; }
+.tabs button { display: inline-flex; align-items: center; gap: 7px; }
+.tabs .ic { width: 17px; height: 17px; opacity: .85; }
+.focus-exit { display: none; align-items: center; gap: 6px; background: none; border: 1px solid var(--line); color: var(--muted); font: inherit; font-size: 15px; padding: 8px 12px; border-radius: 12px; cursor: pointer; }
+.focus-exit .ic { width: 16px; height: 16px; }
+body.focus .focus-exit { display: inline-flex; }
+body.focus .chip-rank { display: none; }
+
+@media (max-width: 720px) {
+  body { font-size: 16px; padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  body.focus { padding-bottom: 0; }
+  main { padding: 18px 16px 24px; }
+  h1 { font-size: 26px; margin-bottom: 12px; }
+  h2 { font-size: 20px; margin: 26px 0 12px; }
+  .lead { font-size: 16px; }
+
+  /* шапка: только логотип и ранг */
+  .top { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(5, 16, 26, .96); padding-top: env(safe-area-inset-top); }
+  .top-inner { padding: 10px 16px; }
+  .brand span { font-size: 14px; }
+  .chip-rank { padding: 5px 10px; }
+
+  /* нижняя панель вкладок, как в приложении */
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-width: none; margin: 0;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(7, 20, 31, .97); border-top: 1px solid var(--line); overflow: visible; }
+  .tabs button { flex-direction: column; gap: 3px; padding: 6px 0; font-size: 11px; border-radius: 10px; min-height: 52px; justify-content: center; }
+  .tabs .ic { width: 22px; height: 22px; opacity: 1; }
+  .tabs button[aria-current="page"] { background: none; color: var(--blue); }
+  .tabs button[aria-current="page"] .ic { filter: drop-shadow(0 0 6px rgba(34, 211, 238, .6)); }
+  body.focus .tabs { display: none; }
+  .toasts { bottom: calc(84px + env(safe-area-inset-bottom)); right: 12px; left: 12px; max-width: none; }
+  body.focus .toasts { bottom: 90px; }
+
+  /* главная */
+  .hero { display: flex; flex-direction: column; text-align: left; gap: 0; }
+  .hero-art { position: static; order: -1; width: 190px; opacity: 1; align-self: center; margin: 0 0 4px; justify-self: auto; }
+  .hero-title { font-size: 34px; }
+  .hero-row { flex-direction: column; gap: 10px; margin: 20px 0 12px; }
+  .hero-row .btn { width: 100%; }
+  .feats { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .feat { padding: 14px; }
+  .feat span { font-size: 13px; }
+
+  /* крупные кнопки и поля */
+  .btn { min-height: 50px; }
+  .btn.big { font-size: 17px; padding: 14px 20px; }
+  .actions { gap: 10px; }
+  .actions > .btn { flex: 1 1 140px; }
+  .form { max-width: none; }
+  .field input { padding: 14px; font-size: 17px; }
+
+  /* анкета: кнопки всегда под пальцем */
+  .option { padding: 16px; font-size: 17px; min-height: 56px; align-items: center; }
+  .option input { margin-top: 0; }
+  #screen-quiz h2 { font-size: 21px; line-height: 1.35; }
+  #screen-quiz .actions, #screen-expose .actions {
+    position: sticky; bottom: 0; z-index: 5; margin: 16px -16px 0; padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+    background: linear-gradient(to bottom, rgba(5, 16, 26, 0), var(--bg) 35%); }
+  #quiz-prev { flex: 0 0 auto; }
+  .chips-sel { gap: 8px; }
+  .sel span { padding: 12px 14px; }
+  .scan { min-height: 60vh; display: flex; flex-direction: column; justify-content: center; }
+
+  /* досье и отчёт */
+  .dossier h1 { font-size: 24px; }
+  .threat { text-align: left; }
+  .facts .k { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+  .summary { flex-direction: column; text-align: center; gap: 10px; }
+  .summary > div:last-child { flex: none; }
+  .gauge { width: 160px; }
+  .code-box code { font-size: 24px; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .stat b { font-size: 24px; }
+
+  /* игры */
+  .game-card { padding: 18px; }
+  .post { margin-left: -4px; margin-right: -4px; }
+  .crack-top { font-size: 14px; }
+}
+.hero-art { -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); }

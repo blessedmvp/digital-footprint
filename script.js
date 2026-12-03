@@ -471,6 +471,8 @@ if (typeof document !== "undefined") {
   function show(name) {
     screens.forEach(s => { $("screen-" + s).hidden = (s !== name); });
     const navKey = CHECK_SCREENS.includes(name) ? "check" : name;
+    // Режим фокуса: во время проверки (шаги 1–3 и сканирование) прячем лишнюю навигацию
+    document.body.classList.toggle("focus", ["register", "expose", "quiz", "scan"].includes(name));
     document.querySelectorAll(".tabs [data-nav]").forEach(b => {
       b.setAttribute("aria-current", b.dataset.nav === navKey ? "page" : "false");
     });
@@ -1078,7 +1080,7 @@ if (typeof document !== "undefined") {
         <rect x="455" y="214" width="9" height="34" rx="3" fill="#ffe08a"/><rect x="484" y="214" width="9" height="34" rx="3" fill="#ffe08a"/>
         <path d="M459 204 q5 6 0 10 q-5 -4 0 -10" fill="#ffb347"/><path d="M488 204 q5 6 0 10 q-5 -4 0 -10" fill="#ffb347"/>
         <text x="475" y="284" text-anchor="middle" font-size="18" font-weight="700" fill="#b03a6a" font-family="Arial">16</text></g>
-      <g data-t="pass" class="hs" transform="rotate(-8 545 270)"><rect x="514" y="244" width="82" height="56" fill="#000" fill-opacity="0"/><rect x="520" y="250" width="70" height="44" rx="4" fill="#f8fafc" stroke="#94a3b8"/>
+      <g data-t="pass" class="hs" transform="translate(-12 0) rotate(-8 545 270)"><rect x="514" y="244" width="82" height="56" fill="#000" fill-opacity="0"/><rect x="520" y="250" width="70" height="44" rx="4" fill="#f8fafc" stroke="#94a3b8"/>
         <rect x="526" y="258" width="16" height="20" fill="#94a3b8"/>
         <text x="548" y="264" font-size="7" font-weight="700" fill="#1e293b" font-family="Arial">ПРОПУСК</text>
         <text x="548" y="276" font-size="6.5" fill="#1e293b" font-family="Arial">Смирнов</text>
