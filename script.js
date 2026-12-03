@@ -281,6 +281,9 @@ if (typeof document !== "undefined") {
   const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let answers = [];
   let current = 0;
+  // Порядок вариантов для каждого вопроса: перемешивается при каждом новом прохождении,
+  // чтобы безопасный ответ не стоял всегда на одном месте. Баллы хранятся по исходному номеру варианта.
+  let optionOrder = [];
   let selected = [];
   let lastResult = null;
   let G = null;
@@ -354,6 +357,7 @@ if (typeof document !== "undefined") {
   /* --- Анкета --- */
   function startQuiz() {
     answers = new Array(D.questions.length).fill(null);
+    optionOrder = D.questions.map(q => shuffle(q.options.map((_, i) => i)));
     current = 0;
     renderQuestion();
     show("quiz");
@@ -368,10 +372,11 @@ if (typeof document !== "undefined") {
     $("quiz-question").textContent = q.text;
     const box = $("quiz-options");
     box.innerHTML = '<legend class="sr-only">Варианты ответа</legend>';
-    q.options.forEach((o, i) => {
+    optionOrder[current].forEach((i, pos) => {
+      const o = q.options[i];
       const label = document.createElement("label");
       label.className = "option" + (answers[current] === i ? " is-selected" : "");
-      label.style.animationDelay = (i * 50) + "ms";
+      label.style.animationDelay = (pos * 50) + "ms";
       label.innerHTML = `<input type="radio" name="opt" value="${i}" ${answers[current] === i ? "checked" : ""}><span>${o.t}</span>`;
       label.querySelector("input").addEventListener("change", () => {
         answers[current] = i;
@@ -424,8 +429,31 @@ if (typeof document !== "undefined") {
     })(t0);
   }
 
+  // Демонстрационный режим: показывает готовый пример, ничего не сохраняет в историю и профиль
+  function runDemo() {
+    const demo = D.demo;
+    const result = calcResult(demo.answers);
+    renderResult(result, null, true, null);
+    const problems = result.recs.length;
+    const worst = result.cats.reduce((a, c) => (c.pct < a.pct ? c : a));
+    const list = D.questions.map((q, i) =>
+      `<li><span>${escapeHTML(q.text)}</span> <b>${escapeHTML(q.options[demo.answers[i]].t)}</b></li>`).join("");
+    const box = $("demo-banner");
+    box.innerHTML = `<p class="kicker">Демонстрационный режим · результат не сохраняется</p>
+      <p><b>${escapeHTML(demo.title)}.</b> ${escapeHTML(demo.about)}</p>
+      <p>Найдено проблем: <b>${problems}</b> из ${D.questions.length}. Самая слабая категория: <b>${escapeHTML(worst.name)}</b> (${worst.pct}%).</p>
+      <details><summary>Ответы демо-пользователя</summary><ol class="demo-answers">${list}</ol></details>`;
+    box.hidden = false;
+    show("result");
+  }
+
+  function escapeHTML(s) {
+    return String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  }
+
   function renderResult(result, previous, storageOk, award) {
     lastResult = result;
+    $("demo-banner").hidden = true;
     const color = levelColor(result.level.id);
     animateGauge(result.index, color);
     $("result-level").textContent = result.level.title;
@@ -516,13 +544,10 @@ if (typeof document !== "undefined") {
     });
     g.textAlign = "center"; g.fillStyle = "#6b7585"; g.font = "400 24px " + font;
     g.fillText("Учебная модель, не научный стандарт · личные данные не собираются", cx, H - 100);
-    cv.toBlob(b => {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(b); a.download = "digital-footprint-result.png";
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    });
-    toast("Карточка сохранена в загрузки");
+    const ov = document.createElement("div"); ov.className = "card-ov";
+    ov.innerHTML = '<div class="card-box"><img alt="Карточка результата" src="' + cv.toDataURL("image/png") + '"><p>Нажмите на картинку и удерживайте (на компьютере — правая кнопка мыши), чтобы сохранить её.</p><button class="btn primary" type="button">Закрыть</button></div>';
+    ov.addEventListener("click", e => { if (e.target === ov || e.target.tagName === "BUTTON") ov.remove(); });
+    document.body.appendChild(ov);
   }
 
   /* --- Игра: Фишинг-детектив --- */
@@ -688,8 +713,14 @@ if (typeof document !== "undefined") {
     $("compare-box").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth" });
   }
 
+  function armTwice(btn, text, fn) {
+    if (btn.dataset.armed) { clearTimeout(+btn.dataset.armed); btn.textContent = btn.dataset.orig; delete btn.dataset.armed; fn(); return; }
+    btn.dataset.orig = btn.textContent; btn.textContent = text;
+    btn.dataset.armed = setTimeout(() => { btn.textContent = btn.dataset.orig; delete btn.dataset.armed; }, 4000);
+  }
+
   function clearHistory() {
-    if (confirm("Удалить всю историю анализов? Профиль, XP и достижения останутся.")) { saveHistory([]); selected = []; renderHistory(); }
+    armTwice($("clear-btn"), "Точно удалить историю?", () => { saveHistory([]); selected = []; renderHistory(); });
   }
 
   /* --- События --- */
@@ -704,6 +735,7 @@ if (typeof document !== "undefined") {
       else show(k);
     }));
     $("start-btn").addEventListener("click", startQuiz);
+    $("demo-btn").addEventListener("click", runDemo);
     $("home-game-btn").addEventListener("click", () => { renderGameIntro(); show("game"); });
     $("again-btn").addEventListener("click", startQuiz);
     $("card-btn").addEventListener("click", downloadCard);
@@ -714,7 +746,6 @@ if (typeof document !== "undefined") {
     $("history-list").addEventListener("click", onHistoryClick);
     $("compare-btn").addEventListener("click", doCompare);
     $("clear-btn").addEventListener("click", clearHistory);
-    $("print-btn").addEventListener("click", () => window.print());
     $("gen-btn").addEventListener("click", runGen);
     $("gen-copy").addEventListener("click", copyGen);
     $("gen-len").addEventListener("input", () => { $("len-val").textContent = $("gen-len").value; });
@@ -727,7 +758,7 @@ if (typeof document !== "undefined") {
       runGen();
     }));
     $("p-reset").addEventListener("click", () => {
-      if (confirm("Сбросить XP, миссии и достижения? История анализов останется.")) { saveProfile(emptyProfile()); renderProfile(); renderChip(); }
+      armTwice($("p-reset"), "Точно сбросить профиль?", () => { saveProfile(emptyProfile()); renderProfile(); renderChip(); });
     });
     $("home-count").textContent = D.questions.length;
     renderChip();
@@ -738,3 +769,4 @@ if (typeof document !== "undefined") {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { calcResult, emptyProfile, applyAnalysis, applyMission, applyPhish, earnedAchievements, rankIndex, entropyBits, charPool, genChars, genWords, strengthOf };
 }
+

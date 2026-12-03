@@ -269,6 +269,14 @@ Object.assign(DF_DATA, {
       signs: ["ничего не требует", "нет ссылки"] }
   ],
 
+  // Демонстрационный режим: готовый пример пользователя для показа на защите.
+  // Номера выбранных вариантов (0 — самый рискованный, 3 — самый безопасный).
+  demo: {
+    title: "Пример: ученик «Максим», 15 лет",
+    about: "Повторяет пароли, выкладывает фото с геометкой, не проверяет разрешения приложений и включил двухфакторную защиту не везде.",
+    answers: [0, 1, 1,   1, 3, 2,   1, 1, 2,   0, 1, 1,   0, 0, 1,   2, 1, 2]
+  },
+
   // Слова для учебного генератора парольных фраз (латиница)
   words: ["apple","river","cloud","tiger","window","garden","planet","rocket","coffee","orange","forest","bridge","pencil","sunset","thunder","pillow","castle","button","ladder","island","jacket","magnet","saddle","silver","spider","tunnel","violin","walnut","yellow","zipper","anchor","basket","candle","dragon","engine","falcon","guitar","hammer","jungle","kitten","lemon","mirror","nickel","ocean","parrot","quartz","rabbit","salmon","turtle","umbrella","valley","whale","pepper","bottle","carpet","dolphin","eagle","feather","glacier","harbor","insect","jigsaw","kettle","lantern","meadow","needle","orchid","puzzle","quiver","ribbon","statue","trophy","unicorn","velvet","wizard","yogurt","zebra","acorn","badge","cactus","diamond","ember","fabric","gadget","helmet","iceberg","jersey","koala","locket","marble","nectar","onion","paddle","quilt","radar","sketch","timber","utensil","vessel","willow","canyon","comet","drum","flame","grape","honey","ivory","joker","kiwi","lotus","mango","noodle","olive","peach","plum","rain","sand","tulip","wave","wheat","cherry","cinema","donkey","finger","galaxy","hockey","icicle","jungle","knight","laptop","muffin","nutmeg","oyster","pirate","rubber","spirit","tomato"]
 });
@@ -276,3 +284,4 @@ Object.assign(DF_DATA, {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = DF_DATA;
 }
+
