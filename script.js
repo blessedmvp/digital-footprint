@@ -333,6 +333,12 @@
         <div><p class="eyebrow">Категория ${i + 1} из ${cats.length}</p><h2 id="detail-title" tabindex="-1">${esc(c.title)}</h2></div>
         <button class="icon-btn" type="button" data-close aria-label="Закрыть">${icon("x")}</button>
       </div>
+      <div class="detail-visual" aria-hidden="true">
+        <span class="detail-visual-kicker">ЦИФРОВОЙ СЛЕД · ${String(i + 1).padStart(2, "0")}</span>
+        <div class="detail-visual-art"><i></i><i></i><i></i><b>${icon(c.icon)}</b></div>
+        <strong>${esc(c.short)}</strong>
+        <span class="detail-visual-note">Один элемент большого цифрового портрета</span>
+      </div>
       <div class="detail-body">
         <div class="d-block"><h3>${num(1)}Что это</h3><p class="d-what">${esc(c.what)}</p></div>
         <div class="d-block"><h3>${num(2)}Как появляется</h3><p>${esc(c.how)}</p></div>
