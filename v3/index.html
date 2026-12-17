@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Цифровой след · Выложить или нет?</title>
+<meta name="theme-color" content="#fff6ec">
+<style>
+:root{--ink:#1e1e26;--mut:#6b6e7a;--vio:#5b4cf0;--red:#e5484d;--grn:#1f9d6b;--bg:#fff6ec}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+button{font:inherit;cursor:pointer;border:0}
+.app{max-width:460px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px}
+.top b{font-size:15px}
+.meter{flex:1;height:12px;border-radius:12px;background:#f0e2d2;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb347,#e5484d);transition:width .5s}
+.top small{font-size:13px;color:var(--mut);min-width:44px;text-align:right}
+.hint{text-align:center;color:var(--mut);font-size:14px;margin:10px 0 8px}
+.deck{position:relative;flex:1;margin:4px 0 14px}
+.card{position:absolute;inset:0;background:#fff;border-radius:26px;box-shadow:0 16px 40px #6b4a2a22;overflow:hidden;display:flex;flex-direction:column;touch-action:none;transition:transform .35s,opacity .35s}
+.card.back{transform:scale(.94) translateY(14px);opacity:.7}
+.uhead{display:flex;align-items:center;gap:10px;padding:14px 16px}
+.uhead .a{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#ffb347,#ff5e9c);display:grid;place-items:center;color:#fff;font-weight:800}
+.uhead b{font-size:15px}.uhead small{display:block;color:var(--mut);font-size:12px}
+.pic{flex:1;min-height:0;display:grid;place-items:center;font-size:84px;position:relative}
+.pic .lbl{position:absolute;bottom:12px;left:12px;right:12px;background:#ffffffd9;border-radius:12px;padding:8px 10px;font-size:13px;color:var(--ink);text-align:left}
+.cap{padding:14px 16px 18px;font-size:16px;line-height:1.4}
+.stamp{position:absolute;top:26px;padding:6px 14px;border:4px solid;border-radius:12px;font-weight:900;font-size:26px;opacity:0;transform:rotate(-12deg);z-index:2}
+.stamp.y{left:20px;color:var(--red);border-color:var(--red)}
+.stamp.n{right:20px;color:var(--grn);border-color:var(--grn);transform:rotate(12deg)}
+.btns{display:flex;gap:12px}
+.btns button{flex:1;padding:16px 8px;white-space:nowrap;border-radius:18px;font-weight:800;font-size:17px}
+.no{background:#e6f6ee;color:var(--grn)}
+.yes{background:var(--ink);color:#fff}
+/* feedback */
+.fb{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);width:min(420px,92%);background:var(--ink);color:#fff;border-radius:18px;padding:14px 16px;font-size:15px;line-height:1.4;z-index:5;animation:up .3s both}
+.fb b{color:#ffb4b6}.fb.ok b{color:#7fe3b4}
+@keyframes up{from{opacity:0;transform:translate(-50%,16px)}}
+/* screens */
+.scr{position:fixed;inset:0;background:var(--bg);z-index:8;overflow-y:auto;display:none}
+.scr.on{display:block}
+.in{max-width:460px;margin:0 auto;padding:30px 20px 40px}
+.start h1{font-size:40px;line-height:1.05;font-weight:900;margin:12px 0}
+.start h1 span{background:linear-gradient(90deg,#ff7a45,#e5484d,#5b4cf0);-webkit-background-clip:text;color:transparent}
+.tag{font-size:12px;font-weight:800;letter-spacing:.12em;color:#ff7a45}
+.start p{color:var(--mut);font-size:17px;line-height:1.45}
+.demo{display:flex;gap:10px;margin:22px 0}
+.demo div{flex:1;background:#fff;border-radius:18px;padding:14px;font-size:14px;line-height:1.35;box-shadow:0 8px 20px #6b4a2a14}
+.demo b{display:block;font-size:22px;margin-bottom:4px}
+.big{display:block;width:100%;padding:17px;border-radius:18px;background:var(--ink);color:#fff;font-weight:800;font-size:18px;margin-top:14px}
+.big.g{background:linear-gradient(90deg,#ff7a45,#e5484d)}
+.map{background:#fff;border-radius:24px;padding:18px;margin-top:16px;box-shadow:0 10px 26px #6b4a2a14}
+.map h3{font-size:19px;margin-bottom:10px}
+.city{position:relative;height:190px;border-radius:16px;background:#eef3e6;overflow:hidden}
+.city .road{position:absolute;background:#fff}
+.pin{position:absolute;transform:translate(-50%,-100%);font-size:26px;animation:drop .5s both}
+.pin small{position:absolute;top:30px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;background:var(--ink);color:#fff;padding:2px 6px;border-radius:6px}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-160%)}}
+.facts li{list-style:none;padding:11px 0;border-bottom:1px solid #f2ece4;display:flex;gap:10px;font-size:15px;line-height:1.35}
+.facts li:last-child{border:0}
+.res h1{font-size:30px;line-height:1.1;margin-top:8px}
+.pct{font-size:64px;font-weight:900;line-height:1;margin-top:10px}
+.foot{color:var(--mut);font-size:12px;text-align:center;margin-top:24px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><b>След</b><div class="meter"><i id="m"></i></div><small id="mv">0%</small></div>
+  <p class="hint" id="hint">Смахни вправо, чтобы выложить, влево, чтобы не выкладывать</p>
+  <div class="deck" id="deck"></div>
+  <div class="btns"><button class="no" id="bNo">✋ Оставить себе</button><button class="yes" id="bYes">Выложить ➜</button></div>
+</div>
+
+<section class="scr on start" id="start"><div class="in">
+  <p class="tag">ЦИФРОВОЙ СЛЕД · ИГРА</p>
+  <h1>Выложить<br>или <span>не выкладывать?</span></h1>
+  <p>Перед тобой 10 постов. Решай, что бы ты выложил к себе в профиль. Каждый пост добавляет следов, а в конце ты увидишь, что по ним можно узнать о тебе.</p>
+  <div class="demo"><div><b>👉</b>Вправо: выложить</div><div><b>👈</b>Влево: оставить себе</div></div>
+  <button class="big g" id="go">Начать</button>
+  <p class="foot">Посты выдуманные. Ничего не публикуется и не отправляется в интернет.</p>
+</div></section>
+
+<section class="scr res" id="res"><div class="in" id="resIn"></div></section>
+
+<script>
+// risk: сколько «следа» добавляет пост; fact: что о тебе узнают; pin: точка на карте; tip: почему опасно
+const P=[
+ {e:"🎂",bg:"#ffe3ec",u:"Мне 16! 🎉 Спасибо всем за поздравления",lbl:"на торте: «Саше 16!»",risk:12,fact:["🎂","Возраст и день рождения","нужны для восстановления паролей"],tip:"Дата рождения часто служит ответом на секретный вопрос."},
+ {e:"🏫",bg:"#e3edff",u:"Последний урок, ура 😎",lbl:"на фото вывеска «Гимназия № 2»",risk:12,fact:["🏫","Школа","Гимназия № 2"],pin:[62,48,"школа"],tip:"Вывеска школы на фото сразу сужает поиск до одного здания."},
+ {e:"🌅",bg:"#fff0d6",u:"Закат из моего окна 😍",lbl:"виден дом напротив и табличка «Лесная, 14»",risk:14,fact:["🏠","Где ты живёшь","рядом с ул. Лесной, 14"],pin:[24,30,"дом"],tip:"По виду из окна и табличкам находят адрес."},
+ {e:"🍕",bg:"#ffe9d6",u:"Обед 🍕",lbl:"просто пицца, без меток",risk:0,safe:1},
+ {e:"✈️",bg:"#e0f4ff",u:"Улетаем с семьёй на 2 недели! 🌴",lbl:"геометка: аэропорт, 18 декабря",risk:16,fact:["🧳","Дом пустой","2 недели с 18 декабря"],tip:"Пост об отъезде говорит ворам, что квартира пустая."},
+ {e:"🐶",bg:"#eef7e6",u:"Мой пёс Бублик 🐶",lbl:"без меток и подписей",risk:4,fact:["🐶","Кличка собаки","Бублик, частый пароль и секретный вопрос"],tip:"Клички питомцев часто используют в паролях и секретных вопросах."},
+ {e:"⚽",bg:"#e8f0ff",u:"Каждый вторник в 17:00 на тренировке 💪",lbl:"геометка: стадион «Локомотив»",risk:12,fact:["🕒","Расписание","вторник 17:00, стадион"],pin:[80,74,"стадион"],tip:"Регулярное расписание показывает, где и когда тебя найти."},
+ {e:"🎫",bg:"#f3e8ff",u:"Купил билеты на концерт!!",lbl:"на фото виден штрихкод билета",risk:10,fact:["🎫","Билет","по штрихкоду могут пройти вместо тебя"],tip:"Штрихкод на фото можно скопировать и пройти по нему."},
+ {e:"📚",bg:"#fff6d6",u:"Сделал проект по информатике 🔥",lbl:"только скриншот проекта",risk:0,safe:1},
+ {e:"🪪",bg:"#ffe6e6",u:"Получил паспорт! Теперь взрослый 😎",lbl:"на фото видны серия и номер",risk:20,fact:["🪪","Паспортные данные","на них можно оформить займ"],tip:"Фото документов выкладывать нельзя: по ним оформляют кредиты."}
+];
+const $=id=>document.getElementById(id), deck=$("deck");
+let i=0, lvl=0, posted=[], skipped=0, busy=false;
+function cardEl(p){const c=document.createElement("div");c.className="card";c.innerHTML=`<div class="stamp y">ВЫЛОЖИТЬ</div><div class="stamp n">НЕТ</div>
+  <div class="uhead"><div class="a">С</div><div><b>sasha_2010</b><small>черновик поста</small></div></div>
+  <div class="pic" style="background:${p.bg}">${p.e}<div class="lbl">🔍 ${p.lbl}</div></div><div class="cap">${p.u}</div>`;return c}
+function render(){
+  deck.innerHTML="";
+  if(P[i+1]){const b=cardEl(P[i+1]);b.classList.add("back");deck.appendChild(b)}
+  if(P[i]){const c=cardEl(P[i]);deck.appendChild(c);drag(c)}
+}
+function drag(c){
+  let sx=0,dx=0,on=false;
+  c.addEventListener("pointerdown",e=>{if(busy)return;on=true;sx=e.clientX;c.setPointerCapture(e.pointerId);c.style.transition="none"});
+  c.addEventListener("pointermove",e=>{if(!on)return;dx=e.clientX-sx;c.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
+    c.querySelector(".y").style.opacity=Math.max(0,dx/90);c.querySelector(".n").style.opacity=Math.max(0,-dx/90)});
+  c.addEventListener("pointerup",()=>{if(!on)return;on=false;c.style.transition="";if(dx>90)decide(true);else if(dx<-90)decide(false);else{c.style.transform="";c.querySelectorAll(".stamp").forEach(s=>s.style.opacity=0)}dx=0});
+}
+function decide(yes){
+  if(busy||i>=P.length)return;busy=true;
+  const p=P[i], c=deck.lastElementChild;
+  c.style.transform=`translateX(${yes?520:-520}px) rotate(${yes?24:-24}deg)`;c.style.opacity=0;
+  let html;
+  if(yes){lvl=Math.min(100,lvl+p.risk);if(p.fact)posted.push(p);
+    html=p.safe?`<b class="g">Безопасный пост.</b> Тут нечего выдать.`:`<b>+${p.risk}% следа.</b> ${p.tip}`;
+    if(navigator.vibrate&&!p.safe)navigator.vibrate(50);
+  } else {skipped++;html=p.safe?`Можно было и выложить: этот пост безопасный 🙂`:`<b>Правильно!</b> ${p.tip}`}
+  $("m").style.width=lvl+"%";$("mv").textContent=lvl+"%";
+  const f=document.createElement("div");f.className="fb"+(yes&&!p.safe?"":" ok");f.innerHTML=html;document.body.appendChild(f);
+  setTimeout(()=>{f.remove();i++;busy=false;if(i<P.length)render();else finish()},1700);
+}
+$("bYes").onclick=()=>decide(true);$("bNo").onclick=()=>decide(false);
+$("go").onclick=()=>{$("start").classList.remove("on");render()};
+function finish(){
+  const facts=posted.filter(p=>p.fact), pins=posted.filter(p=>p.pin);
+  const col=lvl>=50?"var(--red)":lvl>=25?"#e0941a":"var(--grn)";
+  $("resIn").innerHTML=`<p class="tag">ИТОГ</p>
+   <h1>${lvl>=50?"По твоему профилю тебя легко найти":lvl>=25?"Кое-что о тебе уже видно":"Твой профиль почти ничего не выдаёт"}</h1>
+   <div class="pct" style="color:${col}">${lvl}%</div><p style="color:var(--mut)">уровень цифрового следа</p>
+   <div class="map"><h3>Что видно постороннему</h3>
+     <div class="city"><div class="road" style="left:0;right:0;top:55%;height:12px"></div><div class="road" style="top:0;bottom:0;left:44%;width:12px"></div>
+     ${pins.map((p,k)=>`<div class="pin" style="left:${p.pin[0]}%;top:${p.pin[1]}%;animation-delay:${k*.25}s">📍<small>${p.pin[2]}</small></div>`).join("")||'<p style="position:absolute;inset:0;display:grid;place-items:center;color:var(--mut)">На карте пусто 👏</p>'}</div>
+     <ul class="facts">${facts.map(p=>`<li><span>${p.fact[0]}</span><span><b>${p.fact[1]}:</b> ${p.fact[2]}</span></li>`).join("")||"<li>Ты не выложил ничего опасного.</li>"}</ul>
+   </div>
+   <div class="map"><h3>3 правила перед публикацией</h3><ul class="facts">
+     <li><span>⏰</span><span>Выкладывай сторис и фото потом, когда уже ушёл с места.</span></li>
+     <li><span>🔍</span><span>Перед постом осмотри фон: таблички, вывески, документы, билеты.</span></li>
+     <li><span>🔒</span><span>Закрой профиль, чтобы посты видели только друзья.</span></li></ul></div>
+   <button class="big g" onclick="location.reload()">Сыграть ещё раз</button>
+   <p class="foot">Учебный проект «Цифровой след» · Ефремов Александр, 10 «А»<br>МОАУ «Классическая гимназия № 2», г. Тында</p>`;
+  $("res").classList.add("on");
+}
+</script>
+</body>
+</html>
