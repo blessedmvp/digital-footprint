@@ -48,6 +48,8 @@
     post: "Видишь, что выдают фото, подписи и геометки.",
     habit: "Знаешь привычки, которые защищают аккаунты и приватность."
   };
+  // События для слоя анимаций (motion.js): логика не зависит от того, подключены ли анимации
+  const emit = (name, detail) => document.dispatchEvent(new CustomEvent(name, { detail: detail || {} }));
   const catById = id => DF.categories.find(c => c.id === id);
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 
@@ -102,6 +104,7 @@
       if (arg && catById(arg)) selectCat(arg, { open: true });
     }
     if (view === "check") renderCheck(true);
+    emit("df:view", { view, changed });
     if (changed) {
       const h1 = $(`#view-${view} h1`);
       if (h1 && document.activeElement && document.activeElement !== document.body) h1.focus({ preventScroll: true });
@@ -177,6 +180,7 @@
     else if (!state.quiz.finished) note = "Карта изучена полностью. Самое время проверить себя.";
     else note = "Всё пройдено! Прогресс сохранён на этом устройстве.";
     $("#prog-note").textContent = note;
+    emit("df:home");
   }
 
   function armTwice(btn, text, fn) {
@@ -333,12 +337,6 @@
         <div><p class="eyebrow">Категория ${i + 1} из ${cats.length}</p><h2 id="detail-title" tabindex="-1">${esc(c.title)}</h2></div>
         <button class="icon-btn" type="button" data-close aria-label="Закрыть">${icon("x")}</button>
       </div>
-      <div class="detail-visual" aria-hidden="true">
-        <span class="detail-visual-kicker">ЦИФРОВОЙ СЛЕД · ${String(i + 1).padStart(2, "0")}</span>
-        <div class="detail-visual-art"><i></i><i></i><i></i><b>${icon(c.icon)}</b></div>
-        <strong>${esc(c.short)}</strong>
-        <span class="detail-visual-note">Один элемент большого цифрового портрета</span>
-      </div>
       <div class="detail-body">
         <div class="d-block"><h3>${num(1)}Что это</h3><p class="d-what">${esc(c.what)}</p></div>
         <div class="d-block"><h3>${num(2)}Как появляется</h3><p>${esc(c.how)}</p></div>
@@ -369,6 +367,7 @@
     if (link && !reduceMotion.matches) { link.classList.remove("flow"); void link.getBBox(); link.classList.add("flow"); }
     if (opts.pushHash && history.replaceState) history.replaceState(null, "", "#map/" + id);
     if (opts.open) openSheet();
+    emit("df:select", { id, isNew, index: DF.categories.findIndex(c => c.id === id) });
   }
 
   function openSheet() {
@@ -401,6 +400,7 @@
     $("#sheet-backdrop").hidden = true;
     document.documentElement.classList.remove("lock");
     if (!silent && lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+    emit("df:sheetclose");
   }
 
   // На телефоне шторка живёт прямо в <body>, чтобы position: fixed не зависел от анимаций раздела.
@@ -483,6 +483,7 @@
              <button class="btn" type="button" data-act="restart">${icon("refresh")}Начать заново</button>`
           : `<button class="btn btn-primary btn-lg" type="button" data-act="start">${last ? "Пройти ещё раз" : "Начать проверку"}${icon("arrow")}</button>`}
       </div></div>`;
+    emit("df:intro");
   }
 
   function miniRing(frac) {
@@ -568,6 +569,7 @@
           : `<button class="btn btn-primary btn-lg" type="button" data-act="check"${picks.length ? "" : " disabled"}>Проверить</button>`}
       </div></div>`;
     if (checked) $$(".stim", $("#check-root")).forEach(s => s.classList.add("revealed"));
+    emit("df:task", { i, animate: !!animate, checked });
   }
 
   function togglePick(k) {
@@ -591,6 +593,7 @@
     q.results[i] = ok;
     save();
     renderTask(false);
+    emit("df:checked", { i, ok });
     const fb = $("#feedback");
     if (fb) {
       fb.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "center" });
@@ -654,6 +657,7 @@
         <button class="btn btn-primary btn-lg" type="button" data-act="restart">${icon("refresh")}Пройти ещё раз</button>
         <a class="btn btn-lg" href="#map">Открыть карту</a>
       </div></div>`;
+    emit("df:result", { pct, correct: L.correct, total: L.total, animate: !!animate });
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const val = $("#ring-val");
       if (val) val.style.strokeDashoffset = (c * (1 - L.correct / L.total)).toFixed(1);
