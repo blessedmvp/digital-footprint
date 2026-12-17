@@ -452,7 +452,7 @@ function classStats(list) {
 
 if (typeof document !== "undefined") {
   const $ = id => document.getElementById(id);
-  const screens = ["home", "register", "expose", "quiz", "scan", "result", "game", "tools", "profile", "class"];
+  const screens = ["home", "register", "expose", "quiz", "scan", "result", "game", "tools"];
   const CHECK_SCREENS = ["register", "expose", "quiz", "scan", "result"];
   const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let answers = [];
@@ -519,23 +519,9 @@ if (typeof document !== "undefined") {
     })();
   }
 
-  function celebrate(r) {
-    if (!r) return;
-    if (r.xp) toast("+" + r.xp + " XP", "xp");
-    r.fresh.forEach(id => {
-      const a = D.achievements.find(x => x.id === id);
-      if (a) toast(a.icon + " Достижение: " + a.title, "ach");
-    });
-    if (r.rankUp) toast("🎉 Новый ранг: " + D.ranks[rankIndex(loadProfile().xp)].name, "ach");
-    if (r.fresh.length || r.rankUp) confetti();
-    renderChip();
-  }
-
-  function renderChip() {
-    const p = loadProfile();
-    $("rank-name").textContent = D.ranks[rankIndex(p.xp)].name;
-    $("rank-xp").textContent = p.xp + " XP";
-  }
+  // Очки, ранги и достижения убраны из интерфейса, чтобы сайт был проще на показе
+  function celebrate() {}
+  function renderChip() {}
 
   /* --- Анкета --- */
   function startQuiz() {
@@ -644,14 +630,11 @@ if (typeof document !== "undefined") {
     lastResult = result;
     $("demo-banner").hidden = true;
     renderDossier(extra);
-    $("code-box").hidden = !(extra && extra.answers && !extra.demo);
-    if (extra && extra.answers) $("result-code").textContent = encodeResultCode(extra.answers);
     const color = levelColor(result.level.id);
     animateGauge(result.index, color);
     $("result-level").textContent = result.level.title;
     $("result-level").style.color = color;
     $("result-text").textContent = result.level.text;
-    $("result-radar").innerHTML = radarSVG([{ values: result.cats.map(c => c.pct) }]);
     $("result-cats").innerHTML = result.cats.map(c =>
       `<li><span>${c.name}</span><div class="meter"><i style="width:${c.pct}%"></i></div><b>${c.pct}%</b></li>`).join("");
 
@@ -663,29 +646,12 @@ if (typeof document !== "undefined") {
         ? "Индекс такой же, как в прошлый раз (" + previous.index + ")."
         : `По сравнению с прошлым анализом (${previous.index}) индекс ${d > 0 ? "вырос" : "снизился"} на ${Math.abs(d)}.`;
     } else delta.hidden = true;
-    $("storage-warning").hidden = storageOk;
-
-    const gain = $("result-gain");
-    if (award) {
-      gain.hidden = false;
-      const rk = D.ranks[rankIndex(loadProfile().xp)].name;
-      gain.innerHTML = `<b>+${award.xp} XP</b> за анализ · ранг: <b>${rk}</b>` +
-        (award.fresh.length ? " · новые достижения: " + award.fresh.map(id => { const a = D.achievements.find(x => x.id === id); return a.icon + " " + a.title; }).join(", ") : "");
-    } else gain.hidden = true;
-
-    // Миссии: 5 самых важных рекомендаций
-    const prof = loadProfile();
-    const top = result.recs.slice(0, 5);
-    $("result-missions").innerHTML = top.length === 0
-      ? '<li class="rec rec-ok">Миссий нет: все привычки безопасные. Проверяйте настройки раз в несколько месяцев.</li>'
-      : top.map(r => `<li class="mission ${prof.done.includes(r.q) ? "is-done" : ""}">
-          <label><input type="checkbox" data-q="${r.q}" ${prof.done.includes(r.q) ? "checked" : ""}>
-          <span><b>${D.categories.find(c => c.id === r.cat).short}.</b> ${D.missions[r.q]}</span></label></li>`).join("");
+    $("storage-warning").hidden = true;
 
     const list = $("result-recs");
     list.innerHTML = result.recs.length === 0
       ? '<li class="rec rec-ok">Все ответы безопасные. Продолжайте в том же духе.</li>'
-      : result.recs.map(r => {
+      : result.recs.slice(0, 5).map(r => {
         const cat = D.categories.find(c => c.id === r.cat);
         return `<li class="rec rec-${r.severity}"><span class="rec-badge">${r.severity === "high" ? "Высокий приоритет" : "Можно улучшить"}</span>
           <strong>${cat.name}</strong><p>${r.tip}</p></li>`;
@@ -1181,8 +1147,6 @@ if (typeof document !== "undefined") {
     $("go-photo").addEventListener("click", startPhoto);
     $("go-phish").addEventListener("click", renderGameIntro);
     $("game-box").addEventListener("click", e => { if (e.target.closest("[data-back]")) renderGameMenu(); });
-    $("class-add").addEventListener("click", addCodes);
-    $("class-clear").addEventListener("click", () => armTwice($("class-clear"), "Точно удалить все коды?", () => { saveCodes([]); renderClass(); }));
   }
 
   /* --- События --- */
@@ -1190,37 +1154,15 @@ if (typeof document !== "undefined") {
     document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => {
       const k = b.dataset.nav;
       if (k === "check") startCheck();
-      else if (k === "profile") { renderProfile(); show("profile"); }
       else if (k === "game") { renderGameMenu(); show("game"); }
-      else if (k === "class") { renderClass(); show("class"); }
-      else if (k === "tools") { show("tools"); if ($("gen-out").textContent === "—") runGen(); }
+      else if (k === "tools") show("tools");
       else show(k);
     }));
     $("start-btn").addEventListener("click", startCheck);
     $("demo-btn").addEventListener("click", runDemo);
     $("again-btn").addEventListener("click", startCheck);
-    $("card-btn").addEventListener("click", downloadCard);
-    $("to-history-btn").addEventListener("click", () => { renderProfile(); show("profile"); $("history-h").scrollIntoView(); });
     $("quiz-next").addEventListener("click", nextQuestion);
     $("quiz-prev").addEventListener("click", prevQuestion);
-    $("result-missions").addEventListener("change", onMission);
-    $("history-list").addEventListener("click", onHistoryClick);
-    $("compare-btn").addEventListener("click", doCompare);
-    $("clear-btn").addEventListener("click", clearHistory);
-    $("gen-btn").addEventListener("click", runGen);
-    $("gen-copy").addEventListener("click", copyGen);
-    $("gen-len").addEventListener("input", () => { $("len-val").textContent = $("gen-len").value; });
-    $("gen-wc").addEventListener("input", () => { $("wc-val").textContent = $("gen-wc").value; });
-    document.querySelectorAll(".seg-b").forEach(b => b.addEventListener("click", () => {
-      genMode = b.dataset.mode;
-      document.querySelectorAll(".seg-b").forEach(x => x.classList.toggle("is-on", x === b));
-      $("gen-opts-chars").hidden = genMode !== "chars";
-      $("gen-opts-words").hidden = genMode !== "words";
-      runGen();
-    }));
-    $("p-reset").addEventListener("click", () => {
-      armTwice($("p-reset"), "Точно сбросить профиль?", () => { saveProfile(emptyProfile()); renderProfile(); renderChip(); });
-    });
     bindNew();
     renderChip();
     show("home");

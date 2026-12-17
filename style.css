@@ -452,7 +452,7 @@ body.focus .chip-rank { display: none; }
 
   /* нижняя панель вкладок, как в приложении */
   .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-width: none; margin: 0;
-    display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     background: rgba(7, 20, 31, .97); border-top: 1px solid var(--line); overflow: visible; }
   .tabs button { flex-direction: column; gap: 3px; padding: 6px 0; font-size: 11px; border-radius: 10px; min-height: 52px; justify-content: center; }
   .tabs .ic { width: 22px; height: 22px; opacity: 1; }
