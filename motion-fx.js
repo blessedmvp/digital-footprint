@@ -37,13 +37,13 @@
     const r = document.createElement("i");
     r.className = "mfx-ring";
     r.style.left = x + "px"; r.style.top = y + "px";
-    r.style.borderColor = color || "#22d3ee";
+    r.style.borderColor = color || "#5B4CF0";
     layer.appendChild(r);
     A(r, { scale: [0.2, size || 3], opacity: [0.9, 0] }, { duration: 0.7, ease: "easeOut" });
     setTimeout(() => r.remove(), 750);
   }
   function sparks(x, y, n, colors) {
-    colors = colors || ["#22d3ee", "#7dd3c0", "#f5b94a", "#ffffff"];
+    colors = colors || ["#5B4CF0", "#A9A0FF", "#1E1E26", "#C9CAD6"];
     for (let k = 0; k < n; k++) {
       const p = document.createElement("i");
       p.className = "mfx-spark";
@@ -158,7 +158,7 @@
       countUp(xpEl, lastXP, now, 900, " XP");
       setTimeout(() => { xpBusy = false; }, 950);
       A(chip, { scale: [1, 1.18, 1], rotate: [0, -4, 0] }, { duration: 0.6 });
-      A(chip, { boxShadow: ["0 0 0 0 rgba(34,211,238,0.7)", "0 0 0 14px rgba(34,211,238,0)"] }, { duration: 0.9 });
+      A(chip, { boxShadow: ["0 0 0 0 rgba(91,76,240,0.7)", "0 0 0 14px rgba(91,76,240,0)"] }, { duration: 0.9 });
       const r = chip.getBoundingClientRect();
       sparks(r.left + r.width / 2, r.top + r.height / 2, 12);
     }
@@ -213,7 +213,7 @@
     art.addEventListener("click", e => {
       if (!artClickable) return;
       A(art, { scale: [1, 0.86, 1.08, 1], rotate: [0, -8, 6, 0] }, { duration: 0.7 });
-      ring(e.clientX, e.clientY, "#22d3ee", 4);
+      ring(e.clientX, e.clientY, "#5B4CF0", 4);
       sparks(e.clientX, e.clientY, 16);
     });
   }
@@ -351,7 +351,7 @@
       if (!label) return;
       A(label, { scale: [0.96, 1.02, 1] }, { duration: 0.4 });
       const dot = label.querySelector("input"), r = (dot || label).getBoundingClientRect();
-      ring(r.left + r.width / 2, r.top + r.height / 2, "#22d3ee", 2.4);
+      ring(r.left + r.width / 2, r.top + r.height / 2, "#5B4CF0", 2.4);
       const next = $("#quiz-next");
       if (next) A(next, { scale: [1, 1.07, 1] }, { duration: 0.35, delay: 0.1 });
     });
@@ -366,7 +366,7 @@
       const el = e.target.closest(".sel");
       if (!el) return;
       A(el, { scale: [0.88, 1.08, 1] }, { duration: 0.4 });
-      if (e.target.checked) { const r = el.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, 8, ["#ff6b6b", "#f5b94a"]); }
+      if (e.target.checked) { const r = el.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, 8, ["#ff6b6b", "#1E1E26"]); }
     });
   }
   const regForm = $("#reg-form");
@@ -382,7 +382,7 @@
   if (log) {
     new MutationObserver(muts => muts.forEach(m => {
       m.addedNodes.forEach(n => { if (n.nodeType === 1) { A(n, { opacity: [0, 1], x: [-30, 0] }, SPRING); unblur(n, 4); } });
-      if (m.type === "attributes" && m.target.classList.contains("ok")) A(m.target, { scale: [1, 1.05, 1], color: ["#22d3ee", "#c9d6df"] }, { duration: 0.5 });
+      if (m.type === "attributes" && m.target.classList.contains("ok")) A(m.target, { scale: [1, 1.05, 1], color: ["#5B4CF0", "#c9d6df"] }, { duration: 0.5 });
     })).observe(log, { childList: true, attributes: true, subtree: true, attributeFilter: ["class"] });
   }
 
@@ -395,7 +395,7 @@
   document.addEventListener("click", e => {
     if (!gameBox || !gameBox.contains(e.target)) return;
     const t = e.target.closest("[data-t]");
-    if (t) { ring(e.clientX, e.clientY, "#7dd3c0", 3.5); sparks(e.clientX, e.clientY, 14, ["#7dd3c0", "#22d3ee", "#ffffff"]); return; }
+    if (t) { ring(e.clientX, e.clientY, "#A9A0FF", 3.5); sparks(e.clientX, e.clientY, 14, ["#A9A0FF", "#5B4CF0", "#C9CAD6"]); return; }
     if (e.target.closest(".post-img")) ring(e.clientX, e.clientY, "#ff6b6b", 2);
   }, true);
 
@@ -423,7 +423,7 @@
       }
       if (found > foundCount) {
         const items = $$(".trace-list li.ok", gameBox);
-        A(items.slice(foundCount), { opacity: [0, 1], x: [-20, 0], backgroundColor: ["rgba(125,211,192,0.3)", "rgba(125,211,192,0)"] }, SPRING);
+        A(items.slice(foundCount), { opacity: [0, 1], x: [-20, 0], backgroundColor: ["rgba(169,160,255,0.3)", "rgba(169,160,255,0)"] }, SPRING);
         const nb = $(".note b", gameBox);
         if (nb) A(nb, { scale: [1, 1.5, 1] }, { duration: 0.45 });
       }
@@ -463,7 +463,7 @@
     // копирование всегда берёт готовый пароль
     const copy = $("#gen-copy");
     if (copy) copy.addEventListener("pointerdown", finish, true);
-    if (copy) copy.addEventListener("click", () => { const r = copy.getBoundingClientRect(); ring(r.left + r.width / 2, r.top + r.height / 2, "#7dd3c0", 3); }, false);
+    if (copy) copy.addEventListener("click", () => { const r = copy.getBoundingClientRect(); ring(r.left + r.width / 2, r.top + r.height / 2, "#A9A0FF", 3); }, false);
   }
   const chk = $("#chk-out");
   if (chk) {

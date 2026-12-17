@@ -117,11 +117,11 @@ function radarSVG(series) {
 function gaugeSVG(value, color) {
   const r = 70, c = 2 * Math.PI * r, off = c * (1 - value / 100);
   return `<svg viewBox="0 0 180 180" role="img" aria-label="Индекс ${value} из 100">
-    <circle cx="90" cy="90" r="${r}" fill="none" stroke="#2c333f" stroke-width="14"/>
+    <circle cx="90" cy="90" r="${r}" fill="none" stroke="#ECEDF2" stroke-width="14"/>
     <circle cx="90" cy="90" r="${r}" fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round"
       stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 90 90)"/>
-    <text x="90" y="92" text-anchor="middle" font-size="42" font-weight="700" fill="#f2f5fa">${value}</text>
-    <text x="90" y="116" text-anchor="middle" font-size="13" fill="#9aa5b6">из 100</text>
+    <text x="90" y="92" text-anchor="middle" font-size="42" font-weight="700" fill="#1E1E26">${value}</text>
+    <text x="90" y="116" text-anchor="middle" font-size="13" fill="#6B6E7A">из 100</text>
   </svg>`;
 }
 
@@ -143,7 +143,7 @@ function barsSVG(rows, seriesNames) {
 }
 
 function levelColor(id) {
-  return id === "low" ? "#6fd9a8" : id === "mid" ? "#f0c05a" : "#ff7a7a";
+  return id === "low" ? "#1F9D6B" : id === "mid" ? "#E0941A" : "#E5484D";
 }
 
 /* ---------- Профиль, ранги, достижения (чистая логика) ---------- */
@@ -269,10 +269,10 @@ function genWords(n, cap) {
   return { text, bits };
 }
 function strengthOf(bits) {
-  if (bits < 40) return { name: "слабый", color: "#ff7a7a", pct: Math.max(8, bits / 128 * 100) };
-  if (bits < 60) return { name: "средний", color: "#f0c05a", pct: bits / 128 * 100 };
-  if (bits < 80) return { name: "хороший", color: "#7be0c3", pct: bits / 128 * 100 };
-  return { name: "отличный", color: "#6fd9a8", pct: Math.min(100, bits / 128 * 100) };
+  if (bits < 40) return { name: "слабый", color: "#E5484D", pct: Math.max(8, bits / 128 * 100) };
+  if (bits < 60) return { name: "средний", color: "#E0941A", pct: bits / 128 * 100 };
+  if (bits < 80) return { name: "хороший", color: "#5B4CF0", pct: bits / 128 * 100 };
+  return { name: "отличный", color: "#1F9D6B", pct: Math.min(100, bits / 128 * 100) };
 }
 
 /* ---------- Фишинг-детектив: подсчёт ---------- */
@@ -501,7 +501,7 @@ if (typeof document !== "undefined") {
     if (REDUCED) return;
     const cv = $("fx"), ctx = cv.getContext("2d");
     cv.width = innerWidth; cv.height = innerHeight;
-    const colors = ["#5aa9ff", "#7be0c3", "#f0c05a", "#ff7a7a", "#ffffff"];
+    const colors = ["#5B4CF0", "#A9A0FF", "#1E1E26", "#E0941A", "#C9CAD6"];
     const ps = Array.from({ length: 90 }, () => ({
       x: innerWidth / 2 + (Math.random() - .5) * 200, y: innerHeight * 0.35,
       vx: (Math.random() - .5) * 12, vy: -Math.random() * 11 - 3,
@@ -995,7 +995,7 @@ if (typeof document !== "undefined") {
   }
 
   function crackHTML(pi) {
-    const col = ["#ff6b6b", "#ff8f6b", "#f5b94a", "#7dd3c0", "#22d3ee"][pi.level];
+    const col = ["#E5484D", "#EA6A3C", "#E0941A", "#1F9D6B", "#5B4CF0"][pi.level];
     return `<div class="crack-card" data-sec="${pi.seconds}" data-col="${col}">
       <div class="crack-top"><span>Пароль: ${pi.length} ${plural(pi.length, "символ", "символа", "символов")} · <b style="color:${col}">${pi.label}</b></span><span class="crack-state">Подбор…</span></div>
       <div class="crack-bar"><i style="background:${col}"></i></div>
