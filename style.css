@@ -273,7 +273,7 @@ body {
               radial-gradient(900px 500px at -10% 110%, rgba(59, 130, 246, .12), transparent 60%), var(--bg);
   background-attachment: fixed;
 }
-.top { background: rgba(5, 16, 26, .82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom-color: rgba(33, 70, 90, .7); }
+.top { background: rgba(5, 16, 26, .96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom-color: rgba(33, 70, 90, .7); }
 .brand { background: none; border: 0; color: var(--text); font: inherit; font-weight: 700; letter-spacing: .08em; font-size: 15px; cursor: pointer; padding: 0; }
 .btn { border-radius: 12px; background: rgba(19, 42, 59, .8); }
 .btn.primary { background: var(--blue); border-color: var(--blue); color: #052530; }
@@ -469,6 +469,7 @@ body.focus .chip-rank { display: none; }
   .hero-row { flex-direction: column; gap: 10px; margin: 20px 0 12px; }
   .hero-row .btn { width: 100%; }
   .feats { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .feats .feat:nth-child(odd):last-child { grid-column: 1 / -1; }
   .feat { padding: 14px; }
   .feat span { font-size: 13px; }
 

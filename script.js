@@ -637,6 +637,13 @@ if (typeof document !== "undefined") {
     $("result-text").textContent = result.level.text;
     $("result-cats").innerHTML = result.cats.map(c =>
       `<li><span>${c.name}</span><div class="meter"><i style="width:${c.pct}%"></i></div><b>${c.pct}%</b></li>`).join("");
+    // Категория «Пароли» считается по ответам о привычках, а пароль агента оценивается отдельно в досье
+    let cn = $("cats-note");
+    if (!cn) { cn = document.createElement("p"); cn.id = "cats-note"; cn.className = "note"; $("result-cats").after(cn); }
+    const pi = extra && extra.pwInfo;
+    cn.textContent = pi && pi.level <= 1
+      ? "Категория «Пароли» считается по ответам о привычках. Пароль агента оценён отдельно, в досье выше, и он слабый: его подберут быстро."
+      : "Категория «Пароли» считается по ответам о привычках. Пароль агента оценён отдельно, в досье выше.";
 
     const delta = $("result-delta");
     if (previous) {
@@ -650,7 +657,7 @@ if (typeof document !== "undefined") {
 
     const list = $("result-recs");
     list.innerHTML = result.recs.length === 0
-      ? '<li class="rec rec-ok">Все ответы безопасные. Продолжайте в том же духе.</li>'
+      ? '<li class="rec rec-ok">Все ответы безопасные. Так держать!</li>'
       : result.recs.slice(0, 5).map(r => {
         const cat = D.categories.find(c => c.id === r.cat);
         return `<li class="rec rec-${r.severity}"><span class="rec-badge">${r.severity === "high" ? "Высокий приоритет" : "Можно улучшить"}</span>
@@ -722,7 +729,7 @@ if (typeof document !== "undefined") {
     $("game-menu").hidden = true;
     $("game-box").innerHTML = backToGames() + `<h2>Фишинг-детектив</h2><div class="panel">
       <p class="lead">Перед тобой ${D.phish.length} сообщений. Реши, где обман, а где всё в порядке. После каждого ответа покажем признаки.</p>
-      <p class="note">Твой рекорд: <b>${p.phishBest} из ${D.phish.length}</b>. За каждый новый балл рекорда +5 XP, за идеальный результат +20 XP.</p>
+      <p class="note">Твой рекорд: <b>${p.phishBest} из ${D.phish.length}</b>.</p>
       <div class="actions"><button id="game-go" class="btn primary big">Начать</button></div></div>`;
     $("game-go").onclick = startGame;
   }
@@ -759,9 +766,8 @@ if (typeof document !== "undefined") {
     $("game-box").innerHTML = backToGames() + `<div class="panel pop"><div class="kicker">Результат</div><h2>${title}</h2>
       <div class="score-big">${G.score}<span class="muted"> / ${n}</span></div>
       <p class="note">${record ? "Новый рекорд! " : ""}Главные признаки обмана: срочность, просьба назвать код или пароль, неожиданный приз, короткие и странные ссылки.</p>
-      <div class="actions"><button id="game-again" class="btn primary">Сыграть ещё</button><button id="game-prof" class="btn">Мой профиль</button></div></div>`;
+      <div class="actions"><button id="game-again" class="btn primary">Сыграть ещё</button><button id="game-menu-btn" class="btn" data-back="1">Все игры</button></div></div>`;
     $("game-again").onclick = startGame;
-    $("game-prof").onclick = () => { renderProfile(); show("profile"); };
     celebrate(r);
     if (G.score >= n - 1) confetti();
   }
@@ -925,7 +931,7 @@ if (typeof document !== "undefined") {
 
   /* --- Сканирование --- */
   function runScan(extra, done) {
-    const lines = ["Проверка пароля агента", "Поиск совпадений в списках утечек", "Анализ публичного профиля", "Геоданные и фото", "Сборка досье"];
+    const lines = ["Проверка пароля агента", "Сверка с самыми популярными паролями", "Анализ публичного профиля", "Геоданные и фото", "Сборка досье"];
     const log = $("scan-log");
     log.innerHTML = "";
     show("scan");
