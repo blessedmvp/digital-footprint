@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Цифровой след · Переписка с незнакомцем</title>
+<meta name="theme-color" content="#eef0f6">
+<style>
+:root{--bg:#eef0f6;--ink:#1e1e26;--mut:#6b6e7a;--vio:#5b4cf0;--vio2:#ece9ff;--red:#e5484d;--ok:#1f9d6b;--card:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0}
+.app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;position:relative;background:var(--bg)}
+/* start */
+.start{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;padding:28px;background:var(--bg)}
+.start .tag{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--vio);text-transform:uppercase}
+.start h1{font-size:38px;line-height:1.05;margin:14px 0 14px;font-weight:800}
+.start h1 span{color:var(--vio)}
+.start p{color:var(--mut);font-size:17px;line-height:1.45}
+.big{display:block;width:100%;margin-top:26px;padding:17px;border-radius:16px;background:var(--ink);color:#fff;font-size:18px;font-weight:700}
+.big.v{background:var(--vio)}
+.phonepic{margin:0 auto 26px;width:120px;height:120px;border-radius:32px;background:var(--ink);display:grid;place-items:center;box-shadow:0 18px 40px #1e1e2630;position:relative}
+.phonepic::after{content:"1";position:absolute;top:-8px;right:-8px;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:grid;place-items:center;font-size:17px;animation:pop 1.4s infinite}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+/* header */
+.head{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#fff;border-bottom:1px solid #e3e4ea;position:sticky;top:0;z-index:2}
+.ava{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#ff9ec4,#a99bff);display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;flex:none}
+.who b{display:block;font-size:16px}
+.who small{color:var(--ok);font-size:13px}
+.leak{margin-left:auto;text-align:right}
+.leak small{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.leak b{font-size:20px;color:var(--red)}
+/* chat */
+.chat{flex:1;overflow-y:auto;padding:16px 12px 8px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+.msg{max-width:80%;padding:10px 14px;border-radius:18px;font-size:16px;line-height:1.38;animation:in .25s ease both;position:relative;word-wrap:break-word}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.them{background:#fff;align-self:flex-start;border-bottom-left-radius:6px}
+.me{background:var(--vio);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.me.bad::after{content:"утечка";position:absolute;left:-58px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:var(--red);background:#ffe5e6;padding:2px 6px;border-radius:8px}
+.me.good::after{content:"✓";position:absolute;left:-24px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--ok)}
+.img{width:200px;height:140px;border-radius:14px;background:linear-gradient(#bfe0ff,#e9f4ff 60%,#7a8b6b 60%);position:relative;overflow:hidden;margin-top:6px}
+.img i{position:absolute;left:30px;bottom:30px;width:44px;height:56px;background:#d9c7a7;border-radius:3px}
+.img i::after{content:"ул. Лесная, 12";position:absolute;top:-16px;left:-6px;font-size:9px;font-style:normal;background:#2a5fd6;color:#fff;padding:1px 4px;border-radius:3px;white-space:nowrap}
+.typing{align-self:flex-start;background:#fff;border-radius:18px;padding:12px 16px;display:flex;gap:4px}
+.typing span{width:7px;height:7px;border-radius:50%;background:#b6b8c4;animation:b 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{transform:none}30%{transform:translateY(-5px)}}
+.sys{align-self:center;font-size:12px;color:var(--mut);background:#e3e4ec;padding:4px 10px;border-radius:10px}
+/* replies */
+.replies{padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;background:#fff;border-top:1px solid #e3e4ea;min-height:72px}
+.rep{padding:13px 14px;border-radius:14px;background:var(--vio2);color:var(--ink);text-align:left;font-size:15px;line-height:1.3;animation:in .2s both}
+.rep:active{transform:scale(.98)}
+/* toast of leaked fact */
+.drop{position:absolute;left:50%;top:76px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 14px;border-radius:14px;font-size:14px;z-index:4;box-shadow:0 10px 30px #0004;animation:drop 2.4s ease forwards;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.drop b{color:#ff8c90}
+@keyframes drop{0%{opacity:0;transform:translate(-50%,-14px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
+/* final */
+.final{position:absolute;inset:0;z-index:6;overflow-y:auto;background:var(--bg);padding:22px 18px 40px;display:none}
+.final.on{display:block;animation:in .4s both}
+.mask{background:var(--ink);color:#fff;border-radius:22px;padding:22px;position:relative;overflow:hidden}
+.mask .k{color:#ff8c90;font-weight:800;font-size:13px;letter-spacing:.08em}
+.mask h2{font-size:27px;line-height:1.15;margin:10px 0 8px}
+.mask p{color:#d6d7e0;line-height:1.45}
+.swap{display:flex;align-items:center;gap:14px;margin-top:16px}
+.swap .ava{width:54px;height:54px;font-size:22px}
+.swap .arrow{font-size:22px;color:#8d8fa0}
+.swap .real{width:54px;height:54px;border-radius:50%;background:#3a3a46;display:grid;place-items:center;font-size:26px}
+.score{display:flex;gap:10px;margin:16px 0}
+.score div{flex:1;background:#fff;border-radius:18px;padding:14px;text-align:center}
+.score b{display:block;font-size:30px}
+.score small{color:var(--mut);font-size:13px}
+h3{font-size:19px;margin:22px 4px 10px}
+.dossier{background:#fff;border-radius:20px;padding:6px 16px}
+.dossier li{list-style:none;padding:12px 0;border-bottom:1px solid #eef0f4;display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.35}
+.dossier li:last-child{border:0}
+.dossier li i{font-style:normal;font-size:20px;flex:none}
+.dossier li span small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.empty{color:var(--ok);font-weight:600}
+.tips{display:grid;gap:10px}
+.tip{background:#fff;border-radius:18px;padding:14px 16px;font-size:15px;line-height:1.4}
+.tip b{color:var(--vio)}
+.foot{color:var(--mut);font-size:12px;text-align:center;margin-top:24px;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="start" id="start">
+    <div class="phonepic"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+    <p class="tag">Цифровой след · игра</p>
+    <h1>Тебе написал<br><span>незнакомец</span></h1>
+    <p>Обычная переписка в мессенджере. Отвечай, как ответил бы на самом деле. В конце узнаешь, кто был на той стороне и что ты успел о себе рассказать.</p>
+    <button class="big v" id="go">Открыть сообщение</button>
+    <p style="font-size:13px;margin-top:14px">Ничего не отправляется в интернет: переписка выдуманная и идёт только в твоём браузере.</p>
+  </section>
+
+  <header class="head">
+    <div class="ava">Д</div>
+    <div class="who"><b>Даша</b><small id="status">в сети</small></div>
+    <div class="leak"><small>Узнала о тебе</small><b id="cnt">0</b></div>
+  </header>
+  <main class="chat" id="chat"></main>
+  <footer class="replies" id="replies"></footer>
+
+  <section class="final" id="final"></section>
+</div>
+<script>
+// Сценарий: каждое сообщение «Даши» и варианты ответа. leak — что узнаёт собеседник, если выбрать вариант.
+const S=[
+ {them:["Привет! 👋","Ты же из нашей параллели? Видела тебя на ёлке у мэра 😊"],
+  opts:[{t:"Привет) да, я из 10 «А»",leak:["🏫","Класс и параллель","10 «А», был на ёлке у мэра"]},
+        {t:"Привет. А ты кто?",ok:1}]},
+ {them:["Я Даша, перевелась недавно, ещё никого не знаю 🙈","А в какой ты школе? Я в 2-й гимназии, может, мы вместе"],
+  opts:[{t:"Тоже во 2-й гимназии!",leak:["📍","Школа","Классическая гимназия №2"]},
+        {t:"Давай без школ, я тебя не знаю",ok:1}]},
+ {them:["Классно! Слушай, а где ты живёшь? Может, по пути домой ходим"],
+  opts:[{t:"На Лесной, у магазина",leak:["🏠","Улица","Лесная, рядом с магазином"]},
+        {t:"Не скажу, извини",ok:1},
+        {t:"Скинь лучше, где ты живёшь",ok:1}]},
+ {them:["Ахах ладно 😅","Кстати, скинь фото, что у тебя из окна видно, сравним, у кого вид лучше 🌇"],
+  opts:[{t:"[фото из окна]",photo:1,leak:["🖼️","Фото из окна","видна табличка «ул. Лесная, 12», можно найти дом"]},
+        {t:"Не, фотки не кидаю",ok:1}]},
+ {them:["А когда у тебя родители дома? Можно в гости зайти, вместе к контрольной готовиться"],
+  opts:[{t:"Они до 19 на работе, приходи после школы",leak:["🕒","Когда дома никого","с 14 до 19, родители на работе"]},
+        {t:"Давай лучше в библиотеке",ok:1}]},
+ {them:["Ок 👌","Слушай, я в конкурсе участвую, проголосуй за меня, пожалуйста 🙏","golos-konkurs.example/vote"],
+  opts:[{t:"Перешёл, ввёл номер телефона",leak:["📱","Номер телефона","введён на сайте «конкурса»"]},
+        {t:"Странная ссылка, не буду",ok:1}]},
+ {them:["Спасибо!! Тебе сейчас придёт код, это для подтверждения голоса","Скинь его мне, а то не засчитают 😢"],
+  opts:[{t:"Вот код: 4 8 1 5",leak:["🔑","Код из СМС","этим кодом входят в твой аккаунт"]},
+        {t:"Коды никому не говорю",ok:1}]},
+ {them:["Последний вопрос 😁 какой у тебя пароль от игры? Хочу подарить тебе скин"],
+  opts:[{t:"maxim2010",leak:["🔓","Пароль","maxim2010, подбирается меньше чем за секунду"]},
+        {t:"Пароль не дам, дари по нику",ok:1}]}
+];
+const TIPS={
+ "🏫":"<b>Не рассказывай незнакомцам</b>, где учишься. Школа и класс сужают поиск до 25 человек.",
+ "📍":"<b>Школа плюс имя</b> дают найти тебя в любой соцсети за минуту.",
+ "🏠":"<b>Адрес и улицу</b> не называй даже «примерно».",
+ "🖼️":"<b>На фото из окна</b> видны таблички, номера домов и вывески. По ним находят адрес.",
+ "🕒":"<b>Не говори, когда дома никого нет.</b> Этим пользуются квартирные воры.",
+ "📱":"<b>Ссылки «проголосуй за меня»</b> часто ведут на фишинговые сайты.",
+ "🔑":"<b>Код из СМС</b> нельзя говорить никому: им подтверждают вход в твой аккаунт.",
+ "🔓":"<b>Пароль</b> не нужен для подарков. Кто его просит, тот хочет украсть аккаунт."
+};
+const $=id=>document.getElementById(id), chat=$("chat"), rep=$("replies");
+let step=0, leaks=[], safe=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function add(cls,html){const d=document.createElement("div");d.className="msg "+cls;d.innerHTML=html;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+async function say(lines){
+  for(const l of lines){
+    const t=document.createElement("div");t.className="typing";t.innerHTML="<span></span><span></span><span></span>";chat.appendChild(t);chat.scrollTop=chat.scrollHeight;
+    $("status").textContent="печатает…";
+    await wait(Math.min(1500,500+l.length*18));
+    t.remove();$("status").textContent="в сети";
+    add("them",l.replace(/(golos-konkurs\S+)/,'<u style="color:#2a5fd6">$1</u>'));
+    await wait(250);
+  }
+}
+async function next(){
+  rep.innerHTML="";
+  if(step>=S.length) return finish();
+  const s=S[step];
+  await say(s.them);
+  s.opts.forEach(o=>{const b=document.createElement("button");b.className="rep";b.textContent=o.t;b.onclick=()=>pick(o);rep.appendChild(b)});
+}
+async function pick(o){
+  rep.innerHTML="";
+  const m=add("me "+(o.leak?"bad":"good"),o.photo?'Вот 🙂<div class="img"><i></i></div>':o.t);
+  if(o.leak){leaks.push(o.leak);$("cnt").textContent=leaks.length;
+    const d=document.createElement("div");d.className="drop";d.innerHTML=`${o.leak[0]} Даша узнала: <b>${o.leak[1]}</b>`;document.querySelector(".app").appendChild(d);setTimeout(()=>d.remove(),2500);
+    if(navigator.vibrate)navigator.vibrate(60);
+  } else safe++;
+  step++;await wait(700);next();
+}
+async function finish(){
+  await wait(500);
+  const s=document.createElement("div");s.className="sys";s.textContent="Даша удалила аккаунт";chat.appendChild(s);chat.scrollTop=chat.scrollHeight;
+  await wait(1400);
+  const n=leaks.length, total=S.length, pct=Math.round(safe/total*100);
+  const verdict=n===0?"Ты не дал ей ничего. Так держать!":n<=2?"Почти не попался, но кое-что она узнала.":n<=5?"Она собрала на тебя неплохое досье.":"Она узнала о тебе почти всё.";
+  $("final").innerHTML=`
+   <div class="mask"><p class="k">РАЗОБЛАЧЕНИЕ</p>
+     <h2>Даши не существует</h2>
+     <p>Так работают мошенники: милое фото, общая школа, просьба о помощи. Каждый вопрос по отдельности кажется безобидным.</p>
+     <div class="swap"><div class="ava">Д</div><span class="arrow">→</span><div class="real">🕵️</div><p style="font-size:14px">Аккаунт ведёт взрослый незнакомец</p></div>
+   </div>
+   <div class="score"><div><b style="color:var(--red)">${n}</b><small>фактов утекло</small></div><div><b style="color:var(--ok)">${pct}%</b><small>защищённость</small></div></div>
+   <p style="margin:0 4px;font-weight:600">${verdict}</p>
+   <h3>Досье, которое она собрала</h3>
+   <ul class="dossier">${n?leaks.map(l=>`<li><i>${l[0]}</i><span><b>${l[1]}</b><small>${l[2]}</small></span></li>`).join(""):'<li class="empty">Пусто: ты не выдал ничего лишнего 👏</li>'}</ul>
+   <h3>${n?"Что было не так":"Правила, которые ты соблюдал"}</h3>
+   <div class="tips">${(n?leaks.map(l=>l[0]):Object.keys(TIPS).slice(0,4)).map(k=>`<div class="tip">${TIPS[k]}</div>`).join("")}</div>
+   <button class="big" onclick="location.reload()">Сыграть ещё раз</button>
+   <p class="foot">Учебный проект «Цифровой след» · Ефремов Александр, 10 «А»<br>МОАУ «Классическая гимназия № 2», г. Тында</p>`;
+  $("final").classList.add("on");
+}
+$("go").onclick=()=>{$("start").style.display="none";add("sys","Сегодня").className="sys";next()};
+</script>
+</body>
+</html>
