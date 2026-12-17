@@ -1,16 +1,15 @@
 {
-  "name": "DIGITAL FOOTPRINT — Цифровой след",
+  "name": "DIGITAL FOOTPRINT — цифровой след",
   "short_name": "Цифровой след",
-  "description": "Проверка цифровой приватности: досье, игры, пароли",
+  "description": "Карта цифрового следа и проверка знаний о приватности",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#05101a",
-  "theme_color": "#05101a",
+  "background_color": "#F5F4ED",
+  "theme_color": "#F5F4ED",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
