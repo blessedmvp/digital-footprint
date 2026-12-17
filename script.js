@@ -794,8 +794,23 @@ if (typeof document !== "undefined") {
     const t = $("gen-out").textContent;
     if (!t || t === "—") return;
     const done = () => toast("Пароль скопирован");
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => toast("Не удалось скопировать", ""));
-    else { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} ta.remove(); }
+    // Запасной способ: через скрытое поле. Нужен, когда браузер не даёт доступ к буферу
+    // (файл открыт с телефона, во встроенном просмотре, не по https)
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = t; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0"; ta.style.top = "0";
+      document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, t.length);
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) { done(); return; }
+      // если и так нельзя — выделяем пароль, чтобы скопировать долгим нажатием
+      const r = document.createRange(); r.selectNodeContents($("gen-out"));
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      toast("Браузер запретил копирование: пароль выделен, скопируй его долгим нажатием");
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) navigator.clipboard.writeText(t).then(done, fallback);
+    else fallback();
   }
 
   /* --- Профиль --- */
