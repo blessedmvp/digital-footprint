@@ -114,10 +114,10 @@ main:focus, h1:focus, h2:focus { outline: none; }
   border-radius: 14px;
   transition: color .2s;
 }
-.nav-item .ic { width: 24px; height: 24px; padding: 0; transition: transform .25s var(--ease); }
-.nav-item i { display: grid; place-items: center; width: 56px; height: 30px; border-radius: 999px; transition: background .25s var(--ease); }
+/* иконка с «таблеткой» под ней: 60×32, сама иконка 24×24 */
+.nav-item .ic { width: 60px; height: 32px; padding: 4px 18px; border-radius: 999px; transition: transform .25s var(--ease), background .25s var(--ease); }
 .nav-item[aria-current="page"] { color: var(--deep); }
-.nav-item[aria-current="page"] i { background: var(--bg-2); }
+.nav-item[aria-current="page"] .ic { background: var(--bg-2); }
 .nav-item:active .ic { transform: scale(.9); }
 
 main {
@@ -519,8 +519,7 @@ h3 { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: u
   }
   .nav-brand { display: inline-flex; margin: 0 8px 30px; }
   .nav-item { flex: none; max-width: none; flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 48px; padding: 0 12px; font-size: 15px; }
-  .nav-item i { width: auto; height: auto; background: none !important; }
-  .nav-item .ic { width: 21px; height: 21px; }
+  .nav-item .ic { width: 21px; height: 21px; padding: 0; background: none !important; }
   .nav-item:hover { background: var(--bg); color: var(--ink); }
   .nav-item[aria-current="page"] { background: var(--bg-2); color: var(--deep); }
   .nav-note { display: block; margin: auto 8px 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
