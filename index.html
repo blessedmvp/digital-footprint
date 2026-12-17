@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=20261217fx">
+<link rel="stylesheet" href="style.css?v=20261218">
 </head>
 <body>
 
@@ -51,10 +51,15 @@
         </div>
         <img class="hero-art" src="glass.webp" alt="" aria-hidden="true">
       </div>
+      <section class="mirror" id="mirror" aria-labelledby="mirror-h" hidden>
+        <div class="mirror-head"><span class="mirror-dot" aria-hidden="true"></span><h2 id="mirror-h">Ты ещё ничего не вводил, а сайт уже видит:</h2></div>
+        <ul class="mirror-list" id="mirror-list"></ul>
+        <p class="note">Это видит любой сайт, на который ты заходишь. Мы ничего не сохраняем и никуда не отправляем.</p>
+      </section>
       <div class="feats">
         <button class="feat" data-nav="check"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" class="ic" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg><b>Досье</b><span>Что узнает о тебе посторонний</span></button>
         <button class="feat" data-nav="game"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" class="ic" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><b>Игры</b><span>Фишинг и следы на фото</span></button>
-        <button class="feat" data-nav="tools"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" class="ic" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg><b>Пароли</b><span>Сколько взламывать твой</span></button>
+        <button class="feat" data-nav="tools"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" class="ic" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg><b>Пароли</b><span>Проверка и генератор</span></button>
       </div>
     </section>
 
@@ -165,6 +170,29 @@
         </div>
         <div id="chk-out" class="crack" hidden></div>
       </div>
+      <div class="panel">
+        <h2 class="panel-h">Генератор надёжных паролей</h2>
+        <div class="seg" role="tablist" aria-label="Тип пароля">
+          <button class="seg-b is-on" data-mode="chars">Случайные символы</button>
+          <button class="seg-b" data-mode="words">Фраза из слов</button>
+        </div>
+        <div id="gen-opts-chars" class="gen-opts">
+          <label>Длина: <b id="len-val">16</b><input type="range" id="gen-len" min="8" max="32" value="16"></label>
+          <label class="chk"><input type="checkbox" id="gen-sym" checked> Спецсимволы</label>
+          <label class="chk"><input type="checkbox" id="gen-amb" checked> Без похожих символов (0/O, 1/l)</label>
+        </div>
+        <div id="gen-opts-words" class="gen-opts" hidden>
+          <label>Слов: <b id="wc-val">6</b><input type="range" id="gen-wc" min="3" max="10" value="6"></label>
+          <label class="chk"><input type="checkbox" id="gen-cap" checked> Заглавные и цифра</label>
+        </div>
+        <div class="gen-out"><code id="gen-out" aria-live="polite">—</code></div>
+        <div class="meter big-meter"><i id="gen-meter"></i></div>
+        <p id="gen-info" class="note"></p>
+        <div class="actions" style="margin-top:14px">
+          <button id="gen-btn" class="btn primary">Сгенерировать</button>
+          <button id="gen-copy" class="btn">Копировать</button>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -175,9 +203,10 @@
     <p>Учебный проект «Цифровой след» · Ефремов Александр, 10А, МОАУ «Классическая гимназия №2» г. Тынды · руководитель Яицкая А. Е. Индекс — условная учебная модель. Все данные остаются в вашем браузере.</p>
   </footer>
 
-<script src="data.js?v=20261217fx"></script>
-<script src="script.js?v=20261217fx"></script>
+<script src="data.js?v=20261218"></script>
+<script src="script.js?v=20261218"></script>
+<script src="mirror.js?v=20261218"></script>
 <script src="motion.min.js?v=15.0.3"></script>
-<script src="motion-fx.js?v=20261217fx"></script>
+<script src="motion-fx.js?v=20261218"></script>
 </body>
 </html>

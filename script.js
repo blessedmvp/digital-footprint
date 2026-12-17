@@ -1144,6 +1144,20 @@ if (typeof document !== "undefined") {
     document.querySelectorAll("[data-ex]").forEach(b => b.addEventListener("click", () => {
       $("chk-pw").value = b.dataset.ex; $("chk-pw").type = "text"; $("chk-eye").classList.add("on"); clearTimeout(chkTimer); runCheck(true);
     }));
+    // генератор паролей
+    $("gen-btn").addEventListener("click", runGen);
+    $("gen-copy").addEventListener("click", copyGen);
+    $("gen-len").addEventListener("input", () => { $("len-val").textContent = $("gen-len").value; runGen(); });
+    $("gen-wc").addEventListener("input", () => { $("wc-val").textContent = $("gen-wc").value; runGen(); });
+    ["gen-sym", "gen-amb", "gen-cap"].forEach(id => $(id).addEventListener("change", runGen));
+    document.querySelectorAll(".seg-b").forEach(b => b.addEventListener("click", () => {
+      genMode = b.dataset.mode;
+      document.querySelectorAll(".seg-b").forEach(x => x.classList.toggle("is-on", x === b));
+      $("gen-opts-chars").hidden = genMode !== "chars";
+      $("gen-opts-words").hidden = genMode !== "words";
+      runGen();
+    }));
+    runGen();
     $("go-photo").addEventListener("click", startPhoto);
     $("go-phish").addEventListener("click", renderGameIntro);
     $("game-box").addEventListener("click", e => { if (e.target.closest("[data-back]")) renderGameMenu(); });

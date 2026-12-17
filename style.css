@@ -511,23 +511,65 @@ body.focus .chip-rank { display: none; }
 .hero-art { -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); }
 
 /* =========================================================
+   «Зеркало» на главной: что сайт видит без вопросов
+   ========================================================= */
+.mirror { margin: 28px 0 6px; padding: 18px 20px; border-radius: 18px; border: 1px solid rgba(34, 211, 238, .28);
+  background: linear-gradient(160deg, rgba(19, 50, 68, .75), rgba(8, 20, 30, .9)); box-shadow: 0 0 40px rgba(34, 211, 238, .06) inset; }
+.mirror-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.mirror-head h2 { margin: 0; font-size: 17px; line-height: 1.35; }
+.mirror-dot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 4px rgba(255, 107, 107, .18); animation: rec 1.6s ease-in-out infinite; }
+@keyframes rec { 50% { opacity: .35; } }
+.mirror-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.mirror-list li { display: flex; justify-content: space-between; gap: 14px; padding: 8px 12px; border-radius: 10px; background: rgba(5, 16, 26, .55); font-size: 15px; }
+.mirror-list .mk { color: var(--muted); white-space: nowrap; }
+.mirror-list .mv { color: var(--mint); font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; text-align: right; word-break: break-word; }
+.mirror-list li:not(.done) .mv::after { content: "▍"; color: var(--blue); animation: rec .8s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .mirror-dot, .mirror-list .mv::after { animation: none; } }
+
+/* =========================================================
    Моушен-дизайн (motion-fx.js на библиотеке Motion).
    Класс .mfx ставится, только если анимации разрешены в системе.
    ========================================================= */
-.tab-ind { display: none; }
+.tab-ind, .mfx-glow { display: none; }
 .mfx .tabs { position: relative; }
-.mfx .tab-ind { display: block; position: absolute; left: 0; top: 0; z-index: 0; border-radius: 10px; background: var(--surface-2); box-shadow: inset 0 0 0 1px rgba(34, 211, 238, .18); pointer-events: none; opacity: 0; }
+.mfx .tab-ind { display: block; position: absolute; left: 0; top: 0; z-index: 0; border-radius: 10px; background: var(--surface-2); box-shadow: inset 0 0 0 1px rgba(34, 211, 238, .22), 0 0 18px rgba(34, 211, 238, .12); pointer-events: none; opacity: 0; }
+.mfx .tab-ind.bar { border-radius: 3px; background: var(--blue); box-shadow: 0 0 12px rgba(34, 211, 238, .9); }
 .mfx .tabs button { position: relative; z-index: 1; }
-.mfx .tabs button[aria-current="page"] { background: transparent; }
-.mfx .tabs button:hover { background: transparent; }
-.mfx .hero-title .w { display: inline-block; will-change: transform; }
+.mfx .tabs button[aria-current="page"], .mfx .tabs button:hover { background: transparent; }
+.mfx .hero-title .w { display: inline-block; }
+
 /* CSS-анимации появления заменены на пружинные анимации Motion */
 .mfx .screen, .mfx .option, .mfx .scan-log li, .mfx .pop, .mfx .toast, .mfx .gain, .mfx .feedback,
 .mfx .demo-banner, .mfx .trace-list .ok, .mfx .hero-art { animation: none; }
 /* трансформации ведёт Motion, CSS-переходы по transform ему мешают */
-.mfx .feat, .mfx .game-card { transition: border-color .2s; }
-.mfx .feat:hover, .mfx .game-card:hover { transform: none; }
-.mfx .meter i { transition: background .3s; }
+.mfx .feat, .mfx .game-card, .mfx .ach-c { transition: border-color .2s, opacity .2s; }
+.mfx .feat:hover, .mfx .game-card:hover, .mfx .ach-c:hover { transform: none; }
+.mfx .meter i, .mfx .xpbar i { transition: background .3s; }
 .mfx .toast { transition: none; }
-/* сдвиги во время анимаций не дают горизонтальной прокрутки */
 .mfx main { overflow-x: clip; }
+
+/* блик на карточке, который следует за курсором */
+.mfx .feat, .mfx .game-card, .mfx .ach-c, .mfx .stat, .mfx .rank-big { position: relative; }
+.mfx .mfx-lit::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(34, 211, 238, .16), transparent 60%);
+}
+/* «блеск» по полученным достижениям */
+.mfx .ach-c.on { overflow: hidden; }
+.mfx .ach-c.mfx-shine::before {
+  content: ""; position: absolute; top: -20%; bottom: -20%; width: 40%; left: -60%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .28), transparent);
+  transform: skewX(-18deg); animation: mfxShine 1s ease-out forwards;
+}
+@keyframes mfxShine { to { left: 170%; } }
+
+/* слой для колец и искр */
+.mfx-layer { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; }
+.mfx-ring { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; border: 2px solid #22d3ee; border-radius: 50%; }
+.mfx-spark { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 2px; }
+
+/* мягкий свет за курсором (только мышь) */
+.mfx .mfx-glow {
+  display: block; position: fixed; left: 0; top: 0; width: 600px; height: 600px; z-index: -1; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, rgba(34, 211, 238, .07), transparent 70%);
+}
