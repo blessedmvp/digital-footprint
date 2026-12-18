@@ -306,7 +306,11 @@ function analyzePassword(pw, nick) {
   const low = pw.toLowerCase();
   const fullBits = pw.length * Math.log2(res.pool);
   const common = D.commonPasswords;
-  const exact = common.indexOf(low);
+  // замены вида 0→o, @→a, $→s: подборщики знают их в первую очередь
+  const LEET = { "0": "o", "@": "a", "$": "s", "3": "e", "1": "i", "!": "i", "4": "a", "5": "s", "7": "t" };
+  const norm = low.replace(/[0@$31!457]/g, ch => LEET[ch]);
+  let exact = common.indexOf(low);
+  if (exact < 0 && norm !== low) exact = common.indexOf(norm);
   if (exact >= 0) {
     res.bits = Math.log2(exact + 2);
     res.problems.push("входит в список самых популярных паролей");
@@ -323,13 +327,21 @@ function analyzePassword(pw, nick) {
     };
     // слова из списка популярных паролей и имён (от длинных к коротким)
     common.filter(w => w.length >= 4).sort((a, b) => b.length - a.length).forEach(w => {
-      const at = low.indexOf(w);
-      if (at >= 0) mark(at, w.length, 8, "содержит популярное слово или имя «" + w + "»");
+      let at = low.indexOf(w);
+      if (at < 0) at = norm.indexOf(w);
+      if (at >= 0) mark(at, w.length, 8, "содержит популярное слово или имя «" + w + "»" + (low.indexOf(w) < 0 ? " с заменой букв на цифры и символы" : ""));
     });
-    if (nick && nick.length >= 3) {
-      const at = low.indexOf(nick.toLowerCase().replace(/[^a-zа-яё0-9]/g, ""));
-      if (at >= 0 && nick.length >= 3) mark(at, nick.replace(/[^a-zA-Zа-яёА-ЯЁ0-9]/g, "").length, 4, "содержит твой ник");
+    const cleanNick = (nick || "").toLowerCase().replace(/[^a-zа-яё0-9]/g, "");
+    if (cleanNick.length >= 3) {
+      const at = low.indexOf(cleanNick);
+      if (at >= 0) mark(at, cleanNick.length, 4, "содержит твой ник");
     }
+    // словарные слова (в том числе из генератора): их перебирают по словарю, а не по буквам
+    const dict = D.words || [], wordBits = Math.log2(Math.max(2, dict.length)) + 1;
+    dict.filter(w => w.length >= 4).sort((a, b) => b.length - a.length).forEach(w => {
+      let from = 0, at;
+      while ((at = norm.indexOf(w, from)) >= 0) { mark(at, w.length, wordBits, "состоит из словарных слов"); from = at + w.length; }
+    });
     // даты и годы
     let m;
     const dateRe = /(0[1-9]|[12]\d|3[01])[.\-/]?(0[1-9]|1[0-2])[.\-/]?((19|20)?\d\d)/g;
@@ -346,6 +358,21 @@ function analyzePassword(pw, nick) {
     // повторы
     const repRe = /(.)\1{2,}/g;
     while ((m = repRe.exec(pw))) mark(m.index, m[0].length, 3, "повторяющиеся символы");
+    // похожие на обычные слова куски из 4+ букв с гласными (в том числе русские)
+    const wordRe = /[a-z]{4,}|[а-яё]{3,}/g;
+    while ((m = wordRe.exec(norm))) {
+      const w = m[0], vow = (w.match(/[aeiouyаеёиоуыэюя]/g) || []).length;
+      const orig = pw.substr(m.index, w.length);
+      if (w.length > 12 || !/^(?:[A-ZА-ЯЁ]?[^A-ZА-ЯЁ]+|[^a-zа-яё]+)$/.test(orig)) continue;
+      let subs = 0; for (let k = m.index; k < m.index + w.length; k++) if (low[k] !== norm[k]) subs++;
+      if (subs <= 2 && subs * 4 <= w.length && (/[а-яё]/.test(w) || (w.length >= 5 && vow / w.length >= 0.3) || (w.length === 4 && vow >= 1 && vow <= 2 && subs === 0)) && !covered.slice(m.index, m.index + w.length).some(Boolean)) mark(m.index, w.length, 13, "похоже на обычные слова");
+    }
+    // короткое число в конце («…-07», «…2») подбирают отдельно
+    const tail = /\d{1,4}$/.exec(pw);
+    if (tail) mark(tail.index, tail[0].length, tail[0].length * Math.log2(10), "");
+    // разделители между словами почти ничего не добавляют
+    for (let i = 1; i < pw.length - 1; i++)
+      if (!covered[i] && /[^a-zа-яё0-9]/i.test(pw[i]) && covered[i - 1] && covered[i + 1]) mark(i, 1, 1);
     const free = covered.filter(c => !c).length;
     res.bits = Math.min(fullBits, patternBits + free * Math.log2(res.pool) + (patternBits > 0 && free > 0 ? 2 : 0));
   }
