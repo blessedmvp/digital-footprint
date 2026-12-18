@@ -720,7 +720,7 @@ if (typeof document !== "undefined") {
     const p = loadProfile();
     $("game-menu").hidden = false;
     $("game-box").innerHTML = "";
-    { const dn = Object.keys(plLoad()).length, tot = plLevels().length; $("photo-best").textContent = dn ? `Пройдено уровней: ${dn} из ${tot}` : `${tot} уровней · ещё не играл`; }
+    $("photo-best").textContent = p.photoBest ? `Рекорд: ${p.photoBest} из ${D.traces.length}` : "Ещё не играл";
     $("phish-best").textContent = p.phishBest ? `Рекорд: ${p.phishBest} из ${D.phish.length}` : "Ещё не играл";
   }
   function backToGames() { return '<button class="btn-link back" data-back="1">← Все игры</button>'; }
@@ -1074,115 +1074,48 @@ if (typeof document !== "undefined") {
         <text x="548" y="285" font-size="6.5" fill="#1e293b" font-family="Arial">Максим</text></g>
     </svg>`;
   }
-  /* --- Уровни игры --- */
-  const PL_KEY = "digital_footprint_photo_levels_v1";
-  function plLoad() { try { const o = JSON.parse(localStorage.getItem(PL_KEY) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
-  function plSave(o) { try { localStorage.setItem(PL_KEY, JSON.stringify(o)); } catch (e) {} }
-  function plLevels() {
-    const L = window.DF_PHOTO_LEVELS || [null];
-    return L.map((lv, i) => i === 0 ? { id: 1, title: "День рождения", diff: "Новичок", author: "max_2010", svg: photoSVG, traces: D.traces,
-      meta: `<span class="hs-t" data-t="tag">ул. Солнечная, 17 · только что</span>`,
-      caption: `Мне 16! 🎂 Отмечаю дома, а завтра как обычно — <span class="hs-t" data-t="plan">каждый вторник в 17:00 на тренировке</span> 💪` } : lv);
-  }
-  const plStars = n => "★★★".slice(0, n) + "☆☆☆".slice(0, 3 - n);
   function startPhoto() {
+    PH = { found: [], misses: 0 };
     $("game-menu").hidden = true;
-    const L = plLevels(), done = plLoad();
-    $("game-box").innerHTML = backToGames() + `<h2>Найди следы на фото</h2>
-      <p class="note">${L.length} уровней. С каждым детали спрятаны лучше. Проходи уровень, чтобы открыть следующий.</p>
-      <div class="pl-list">${L.map((lv, i) => {
-        const open = i === 0 || done[L[i - 1].id] != null, st = done[lv.id];
-        return `<button class="pl-card${open ? "" : " locked"}${st != null ? " done" : ""}" data-lv="${i}" ${open ? "" : "disabled"}>
-          <span class="pl-num">${open ? lv.id : "🔒"}</span>
-          <span class="pl-txt"><b>${lv.title}</b><small>${lv.diff} · ${lv.traces.length} следов</small></span>
-          <span class="pl-stars">${st != null ? plStars(st) : open ? "Играть" : ""}</span></button>`; }).join("")}</div>`;
-    $("game-box").querySelectorAll("[data-lv]").forEach(b => b.addEventListener("click", () => playLevel(+b.dataset.lv)));
-  }
-  function playLevel(i) {
-    PH = { lv: i, found: [], misses: 0, hints: 0, zoom: false, last: null };
     renderPhoto();
-    window.scrollTo(0, 0);
   }
   function renderPhoto() {
-    const L = plLevels(), lv = L[PH.lv], n = lv.traces.length, f = PH.found;
+    const n = D.traces.length, f = PH.found;
     const isF = id => f.includes(id) ? " found" : "";
-    const old = $("game-box").querySelector(".post-img");
-    const scroll = old ? [old.scrollLeft, old.scrollTop] : [0, 0];
-    const mark = h => h.replace(/class="hs-t" data-t="(\w+)"/g, (m, id) => `class="hs-t${isF(id)}" data-t="${id}"`);
-    const all = f.length === n;
-    const stars = all && !PH.gaveUp ? Math.max(1, 3 - PH.hints - Math.floor(PH.misses / 4)) : 0;
-    $("game-box").innerHTML = `<button class="btn-link back" data-plmenu="1">← Все уровни</button><h2>Уровень ${lv.id}. ${lv.title}</h2>
-      <p class="note">${lv.diff}. Нажимай на детали, которые выдают автора поста. Найдено: <b>${f.length} из ${n}</b>${PH.misses ? ` · промахов: ${PH.misses}` : ""}</p>
-      <div class="post${all ? " done" : ""}">
-        <div class="post-h"><div class="ava">${lv.author[0].toUpperCase()}</div><div><b>${lv.author}</b>
-          <span class="hs-meta">${mark(lv.meta || "")}</span></div></div>
-        <div class="post-img${PH.zoom ? " zoomed" : ""}">${lv.svg()}</div>
-        <p class="post-cap">${mark(lv.caption)}</p>
+    $("game-box").innerHTML = backToGames() + `<h2>Найди следы на фото</h2>
+      <p class="note">Этот пост выложил подросток. Нажимай на детали, которые выдают о нём лишнее. Найдено: <b>${f.length} из ${n}</b></p>
+      <div class="post${f.length === n ? " done" : ""}">
+        <div class="post-h"><div class="ava">M</div><div><b>max_2010</b>
+          <span class="hs-t${isF("tag")}" data-t="tag">ул. Солнечная, 17 · только что</span></div></div>
+        <div class="post-img${f.map(id => " f-" + id).join("")}">${photoSVG()}</div>
+        <p class="post-cap">Мне 16! 🎂 Отмечаю дома, а завтра как обычно — <span class="hs-t${isF("plan")}" data-t="plan">каждый вторник в 17:00 на тренировке</span> 💪</p>
       </div>
-      <div class="pl-lens" id="pl-lens"></div>
-      <ol class="trace-list">${lv.traces.map(t => f.includes(t.id)
+      <ol class="trace-list">${D.traces.map(t => f.includes(t.id)
         ? `<li class="ok"><b>${t.title}.</b> ${t.why}</li>` : `<li class="locked">???</li>`).join("")}</ol>
-      <div class="actions">${all
-        ? (PH.gaveUp ? "" : `<p class="pl-result">Уровень пройден: <span class="pl-stars">${plStars(stars)}</span></p>`) +
-          (PH.lv < L.length - 1 && !PH.gaveUp ? '<button id="ph-next" class="btn primary">Следующий уровень</button>' : "") +
-          '<button id="ph-again" class="btn">Ещё раз</button><button id="ph-menu" class="btn">Все уровни</button>'
-        : `<button id="ph-zoom" class="btn">${PH.zoom ? "Обычный размер" : "🔍 Приблизить фото"}</button><button id="ph-hint" class="btn">Подсказка</button><button id="ph-give" class="btn">Показать все</button>`}</div>`;
-    const box = $("game-box");
-    box.querySelectorAll(".post-img .hs").forEach(g => {
-      if (f.includes(g.dataset.t)) g.classList.add("found");
-      try {
-        const b = g.getBBox(), r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-        r.setAttribute("class", "hs-ring"); r.setAttribute("x", b.x); r.setAttribute("y", b.y);
-        r.setAttribute("width", b.width); r.setAttribute("height", b.height); r.setAttribute("rx", 10);
-        g.appendChild(r);
-      } catch (e) {}
-    });
-    box.querySelectorAll("[data-t]").forEach(el => el.addEventListener("click", ev => { ev.stopPropagation(); hitTrace(el.dataset.t); }));
-    const img = box.querySelector(".post-img");
-    img.scrollLeft = scroll[0]; img.scrollTop = scroll[1];
-    img.addEventListener("click", () => { if (all) return; PH.misses++; img.classList.remove("miss"); void img.offsetWidth; img.classList.add("miss");
-      const nb = box.querySelector(".note"); if (nb) nb.innerHTML = nb.innerHTML.replace(/( · промахов: \d+)?$/, ` · промахов: ${PH.misses}`); });
-    if (PH.last) showLens(lv, PH.last);
-    const on = (id, fn) => { const b = $(id); if (b) b.onclick = fn; };
-    on("ph-zoom", () => { PH.zoom = !PH.zoom; renderPhoto(); });
-    on("ph-hint", () => {
-      const left = lv.traces.find(t => !PH.found.includes(t.id));
-      const el = left && box.querySelector(`[data-t="${left.id}"]`);
-      if (el) { PH.hints++; el.classList.add("pulse"); setTimeout(() => el.classList.remove("pulse"), 1800); toast("Подсказка: присмотрись к подсвеченному месту"); }
-    });
-    on("ph-give", () => { PH.gaveUp = true; PH.last = null; PH.found = lv.traces.map(t => t.id); renderPhoto(); });
-    on("ph-again", () => playLevel(PH.lv));
-    on("ph-menu", startPhoto);
-    on("ph-next", () => playLevel(PH.lv + 1));
-    const pm = box.querySelector("[data-plmenu]"); if (pm) pm.onclick = startPhoto;
-  }
-  function showLens(lv, id) {
-    const t = lv.traces.find(x => x.id === id), box = $("pl-lens");
-    if (!t || !box) return;
-    const g = $("game-box").querySelector(`.post-img [data-t="${id}"]`);
-    let pic = "";
-    if (g) {
-      try {
-        const b = g.getBBox(), pad = 6, k = 600 / 380;
-        let w = b.width + pad * 2, h = b.height + pad * 2;
-        if (w / h < k) w = h * k; else h = w / k;
-        const x = b.x + b.width / 2 - w / 2, y = b.y + b.height / 2 - h / 2;
-        pic = lv.svg().replace(/viewBox="[^"]*"/, `viewBox="${x} ${y} ${w} ${h}"`).replace(/data-t="/g, 'data-z="').replace(/class="scene"/, 'class="lens-svg"').replace(/role="img"/, 'aria-hidden="true"');
-      } catch (e) {}
-    }
-    box.innerHTML = `<div class="lens">${pic ? `<div class="lens-pic">${pic}</div>` : ""}<div class="lens-txt"><span>🔍 Найдено</span><b>${t.title}</b><p>${t.why}</p></div></div>`;
+      <div class="actions">${f.length === n
+        ? '<button id="ph-again" class="btn primary">Сыграть ещё</button>'
+        : '<button id="ph-hint" class="btn">Подсказка</button><button id="ph-give" class="btn">Показать все</button>'}</div>`;
+    $("game-box").querySelectorAll("[data-t]").forEach(el => el.addEventListener("click", ev => { ev.stopPropagation(); hitTrace(el.dataset.t); }));
+    const img = $("game-box").querySelector(".post-img");
+    img.addEventListener("click", () => { PH.misses++; img.classList.remove("miss"); void img.offsetWidth; img.classList.add("miss"); });
+    const hint = $("ph-hint"), give = $("ph-give"), again = $("ph-again");
+    if (hint) hint.onclick = () => {
+      const left = D.traces.find(t => !PH.found.includes(t.id));
+      const el = left && $("game-box").querySelector(`[data-t="${left.id}"]`);
+      if (el) { el.classList.add("pulse"); setTimeout(() => el.classList.remove("pulse"), 1800); }
+    };
+    if (give) give.onclick = () => { PH.gaveUp = true; PH.found = D.traces.map(t => t.id); renderPhoto(); };
+    if (again) again.onclick = startPhoto;
   }
   function hitTrace(id) {
     if (PH.found.includes(id)) return;
-    const L = plLevels(), lv = L[PH.lv];
-    PH.found.push(id); PH.last = id;
+    PH.found.push(id);
     renderPhoto();
-    if (PH.found.length === lv.traces.length && !PH.gaveUp) {
-      const stars = Math.max(1, 3 - PH.hints - Math.floor(PH.misses / 4));
-      const done = plLoad(); done[lv.id] = Math.max(done[lv.id] || 0, stars); plSave(done);
-      if (PH.lv === 0) { const p = loadProfile(), r = applyPhoto(p, PH.found.length); saveProfile(p); celebrate(r); }
+    if (PH.found.length === D.traces.length && !PH.gaveUp) {
+      const p = loadProfile(), r = applyPhoto(p, PH.found.length);
+      saveProfile(p);
+      celebrate(r);
       confetti();
-      toast(PH.lv < L.length - 1 ? "Уровень пройден! Открыт следующий" : "Все уровни пройдены. Ты настоящий детектив!");
     }
   }
 
