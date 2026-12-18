@@ -704,3 +704,38 @@ h1, .hero-title { color: var(--ink); letter-spacing: -.01em; }
 }
 .hero-title, .hero-title .w { color: var(--ink); }
 .hero-title span, .hero-title span .w { color: var(--blue); }
+
+/* ===== Следы на фото: уровни ===== */
+.pl-list { display: grid; gap: 10px; max-width: 620px; margin: 12px 0; }
+.pl-card { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px 16px; border-radius: 18px;
+  background: var(--surface, #fff); border: 1px solid var(--line); color: var(--ink, inherit); font: inherit; cursor: pointer;
+  box-shadow: 0 6px 18px rgba(30, 30, 38, .06); transition: transform .15s; }
+.pl-card:active { transform: scale(.98); }
+.pl-card.locked { opacity: .55; cursor: not-allowed; box-shadow: none; }
+.pl-num { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-weight: 800; font-size: 18px;
+  background: var(--ink, #1E1E26); color: #fff; }
+.pl-card.done .pl-num { background: var(--blue, #5B4CF0); }
+.pl-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.pl-txt small { color: var(--muted); }
+.pl-stars { color: #E0941A; font-weight: 800; letter-spacing: 2px; white-space: nowrap; }
+.pl-card .pl-stars { font-size: 15px; }
+.pl-result { width: 100%; margin: 0 0 6px; font-weight: 700; }
+.pl-result .pl-stars { font-size: 22px; }
+.post-img { position: relative; }
+.post-img.zoomed { overflow: auto; max-height: 70vh; -webkit-overflow-scrolling: touch; }
+.post-img.zoomed svg { width: 220%; max-width: none; }
+.post-img .hs-ring { fill: none; stroke: transparent; pointer-events: none; }
+.post-img .hs.found .hs-ring { stroke: #5B4CF0; stroke-width: 3; stroke-dasharray: 8 5; }
+.post-img .hs.found { filter: drop-shadow(0 0 3px rgba(91, 76, 240, .9)); }
+.hs-meta { color: var(--muted); font-size: 14px; }
+.pl-lens:empty { display: none; }
+.pl-lens { max-width: 620px; margin: 0 0 14px; }
+.lens { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border-radius: 18px; overflow: hidden; background: var(--ink, #1E1E26); color: #fff;
+  box-shadow: 0 14px 30px rgba(30, 30, 38, .18); animation: enter .35s ease both; }
+.lens-pic { line-height: 0; border-bottom: 3px solid #5B4CF0; }
+.lens-pic svg { width: 100%; height: auto; display: block; }
+.lens-txt { padding: 12px 16px 14px; display: grid; gap: 4px; }
+.lens-txt span { color: #A9A0FF; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.lens-txt b { font-size: 18px; }
+.lens-txt p { margin: 0; color: #D9DAE3; }
+@media (min-width: 900px) { .lens { grid-template-columns: 1.2fr 1fr; } .lens-pic { border-bottom: 0; border-right: 3px solid #5B4CF0; } .lens-txt { align-content: center; } }
